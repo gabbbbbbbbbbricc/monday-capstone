@@ -43,6 +43,8 @@ class Reminders {
     private final AppData data;
     private final WindowManager windows;
     private Stage popup;
+    private Timeline timer;
+    private boolean stopped;
 
     Reminders(AppData data, WindowManager windows) {
         this.data = data;
@@ -50,11 +52,20 @@ class Reminders {
     }
 
     void start() {
-        Timeline timer = new Timeline(
+        timer = new Timeline(
                 new KeyFrame(Duration.ZERO, event -> check()),
                 new KeyFrame(Duration.seconds(30)));
         timer.setCycleCount(Timeline.INDEFINITE);
         timer.play();
+    }
+
+    /** After logging out nothing may pop up any more, not even a "Later". */
+    void stop() {
+        stopped = true;
+        timer.stop();
+        if (popup != null) {
+            popup.close();
+        }
     }
 
     private void check() {
@@ -96,6 +107,9 @@ class Reminders {
 
     /** Shows a small window above everything else. It doesn't need the main window to be open. */
     void show(String heading, List<String> lines) {
+        if (stopped) {
+            return;
+        }
         if (popup != null) {
             popup.close();
         }

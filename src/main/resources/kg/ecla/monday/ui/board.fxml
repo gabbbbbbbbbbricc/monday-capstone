@@ -44,6 +44,9 @@
                     <tooltip><Tooltip text="Hide or show all desktop widgets and pinned stickers"/></tooltip>
                 </Button>
                 <ToggleButton fx:id="settingsButton" text="Settings" userData="SETTINGS" toggleGroup="$pages" onAction="#onPageChosen" styleClass="nav-button"/>
+                <Button fx:id="logoutButton" text="Log out" onAction="#onLogout" styleClass="nav-button">
+                    <tooltip><Tooltip text="Save, close everything and go back to the login"/></tooltip>
+                </Button>
                 <Button fx:id="quitButton" text="Quit" onAction="#onQuit" styleClass="nav-button">
                     <tooltip><Tooltip text="Close everything. Your widgets come back next time."/></tooltip>
                 </Button>

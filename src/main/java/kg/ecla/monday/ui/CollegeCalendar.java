@@ -31,8 +31,14 @@ class CollegeCalendar {
         return status.getReadOnlyProperty();
     }
 
+    private Timeline hourly;
+
+    void stop() {
+        hourly.stop();
+    }
+
     void start() {
-        Timeline hourly = new Timeline(
+        hourly = new Timeline(
                 new KeyFrame(Duration.ZERO, event -> sync()),
                 new KeyFrame(Duration.hours(1)));
         hourly.setCycleCount(Timeline.INDEFINITE);

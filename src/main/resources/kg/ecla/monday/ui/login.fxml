@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- The first window. On the first start LoginController turns it into "Create account". -->
+<StackPane fx:id="root" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+           fx:controller="kg.ecla.monday.ui.LoginController"
+           styleClass="board" stylesheets="@style.css">
+    <VBox styleClass="login-card" spacing="10" maxHeight="-Infinity">
+        <Label text="Monday" styleClass="login-brand"/>
+        <Label fx:id="explanation" wrapText="true" styleClass="card-muted"/>
+        <TextField fx:id="usernameField" promptText="Username"/>
+        <PasswordField fx:id="passwordField" promptText="Password"/>
+        <PasswordField fx:id="repeatField" promptText="Password again"/>
+        <Label fx:id="message" wrapText="true" styleClass="login-message"/>
+        <Button fx:id="submitButton" maxWidth="Infinity" defaultButton="true" onAction="#onSubmit" styleClass="primary-button"/>
+    </VBox>
+</StackPane>

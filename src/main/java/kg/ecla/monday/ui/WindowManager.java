@@ -4,7 +4,6 @@ import kg.ecla.monday.model.AppData;
 import kg.ecla.monday.model.DisplayMode;
 import kg.ecla.monday.model.Sticker;
 import kg.ecla.monday.model.StickerType;
-import kg.ecla.monday.storage.SingleInstance;
 import kg.ecla.monday.storage.StickerStorage;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -16,6 +15,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 import javafx.util.Duration;
 
 import java.io.IOException;
@@ -41,6 +41,7 @@ import java.util.Map;
  *   protects you when the app is killed (e.g. Ctrl+C in the terminal), where stop() never runs.
  * - MainApp.stop() saves once more when the app exits normally.
  * - Each sticker remembers its mode, position and size, and start() shows those windows again.
+ * - Logging out saves as well, then closes everything. The next login gets a new WindowManager.
  */
 public class WindowManager {
 
@@ -57,6 +58,8 @@ public class WindowManager {
     private Reminders reminders;
     private BoardController controller;
     private Stage boardStage;
+    private Timeline autoSave;
+    private Runnable onLogout = () -> { };
     /** True while quit() is shutting down, so closing windows doesn't mark stickers as closed. */
     private boolean quitting = false;
 
@@ -96,13 +99,11 @@ public class WindowManager {
         startAutoSave();
         reminders.start();
         college.start();
-        Timeline showRequests = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
-            if (SingleInstance.wasAskedToShow()) {
-                showBoard();
-            }
-        }));
-        showRequests.setCycleCount(Timeline.INDEFINITE);
-        showRequests.play();
+    }
+
+    /** What happens after logging out: MainApp shows the login again. */
+    public void setOnLogout(Runnable onLogout) {
+        this.onLogout = onLogout;
     }
 
     CollegeCalendar college() {
@@ -308,9 +309,24 @@ public class WindowManager {
         Platform.exit();
     }
 
+    /** Saves, then closes every window and stops every timer, so nothing of the user stays behind. */
+    public void logout() {
+        quitting = true;
+        StickerStorage.save(data);
+        autoSave.stop();
+        reminders.stop();
+        college.stop();
+        tray.remove();
+        new ArrayList<>(widgets.keySet()).forEach(this::closeWidget);
+        new ArrayList<>(editors.keySet()).forEach(this::closeEditor);
+        List<Window> open = new ArrayList<>(Window.getWindows());
+        onLogout.run(); // the login comes first: without a tray, closing the last window ends the app
+        open.forEach(Window::hide);
+    }
+
     private void startAutoSave() {
         // A Timeline runs its action on the JavaFX thread, so it may safely read the UI and data.
-        Timeline autoSave = new Timeline(new KeyFrame(AUTO_SAVE_INTERVAL, event -> {
+        autoSave = new Timeline(new KeyFrame(AUTO_SAVE_INTERVAL, event -> {
             if (data.isUnsaved()) {
                 StickerStorage.save(data);
             }

@@ -74,6 +74,7 @@ public class BoardController {
     @FXML private VBox areaBox;
     @FXML private Button widgetsButton;
     @FXML private Button quitButton;
+    @FXML private Button logoutButton;
     @FXML private TextField searchField;
     @FXML private Button newNoteButton;
     @FXML private Button newSketchButton;
@@ -123,6 +124,7 @@ public class BoardController {
         Icons.add(progressButton, "icon-chart");
         Icons.add(widgetsButton, "icon-widget");
         Icons.add(quitButton, "icon-power");
+        Icons.add(logoutButton, "icon-logout");
         Icons.add(newNoteButton, "icon-plus");
         Icons.add(newSketchButton, "icon-plus");
         Icons.add(newAreaButton, "icon-plus");
@@ -181,6 +183,11 @@ public class BoardController {
     private void onToggleWidgets() {
         windows.setWidgetsVisible(!windows.areWidgetsVisible());
         updateWidgetsButton();
+    }
+
+    @FXML
+    private void onLogout() {
+        windows.logout();
     }
 
     @FXML

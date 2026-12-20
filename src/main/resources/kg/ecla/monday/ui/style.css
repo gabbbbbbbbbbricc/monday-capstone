@@ -1919,3 +1919,29 @@
 .size-menu {
     -fx-min-width: 30px;
 }
+
+/* ----- Login ----- */
+
+.login-card {
+    -fx-max-width: 330px;
+
+    -fx-padding: 30 32 32 32;
+    -fx-background-color: -note-bg;
+    -fx-background-radius: 16;
+    -fx-border-color: -note-border;
+    -fx-border-radius: 16;
+}
+
+.login-brand {
+    -fx-font-family: "Segoe UI Light";
+    -fx-font-size: 32px;
+    -fx-text-fill: -note-text;
+}
+
+.login-message {
+    -fx-text-fill: -warning;
+}
+
+.icon-logout {
+    -fx-shape: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z";
+}
