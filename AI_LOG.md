@@ -69,3 +69,21 @@ From then on there is a new entry for every working session.
 - **How it was checked:** tests for every login rule, including a restart during the lockout, a
   clock that was set back and an SQL injection attempt as the username; a run through the real
   windows; and the 108 earlier window checks.
+
+## 20 December 2026, third session
+
+- **Tool and model:** Claude Code, Claude Opus 5.5
+- **Purpose:** moving tasks, notes, pictures and settings into the database, encrypted.
+- **Prompt (summary):** change the app thoroughly, connect my email so the password can be
+  recovered, and try it with my real Moodle.
+- **Result:** `Crypto` (AES-GCM), one DAO class per kind of data, and `AppStore`, which saves
+  everything in one transaction. The old text file is gone.
+- **Not done on purpose:** recovery by email. The key comes from the password, so an email could
+  not bring the data back; keeping a copy of the key would make the encryption pointless.
+- **Where the AI was wrong:** it stored pictures without the file ending that notes use to find
+  them, so pictures would have disappeared from the text; and it created tables that accepted a
+  task without an id, because SQLite allows NULL in a text primary key. The first was found by
+  reading the code, the second by a test. Both were fixed.
+- **How it was checked:** tests that save everything and load it again, look for readable text in
+  the database file, break a save half-way, change encrypted data, and use the wrong key; then the
+  login test and the 108 window checks.
