@@ -1,14 +1,17 @@
 package kg.ecla.monday.db;
 
 import kg.ecla.monday.model.AppData;
+import kg.ecla.monday.model.ListReport;
 import kg.ecla.monday.model.PictureStore;
 import kg.ecla.monday.model.Sticker;
+import kg.ecla.monday.model.TaskRecord;
 import kg.ecla.monday.security.Session;
 
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,12 +29,14 @@ public class AppStore {
     private final HistoryDao history = new HistoryDao();
     private final StickerDao stickers;
     private final PictureDao pictures;
+    private final ReportDao reports;
 
     public AppStore(Database database, Session session) {
         this.database = database;
         this.session = session;
         settings = new SettingsDao(session.crypto());
         stickers = new StickerDao(session.crypto());
+        reports = new ReportDao(session.crypto());
         pictures = new PictureDao(database, session.user().id(), session.crypto());
     }
 
@@ -75,6 +80,20 @@ public class AppStore {
         data.getStickers().forEach(Sticker::markDrawingSaved);
         data.markSaved();
         return true;
+    }
+
+    /** The rows of the task table, as they are in the database now. */
+    public List<TaskRecord> findTasks() throws SQLException, GeneralSecurityException {
+        try (Connection connection = database.connect()) {
+            return reports.findTasks(connection, session.user().id());
+        }
+    }
+
+    /** The report: how many tasks of each list are open, overdue and done. */
+    public List<ListReport> countByList() throws SQLException {
+        try (Connection connection = database.connect()) {
+            return reports.countByList(connection, session.user().id(), LocalDateTime.now());
+        }
     }
 
     /** At logout: throws the key away. */
