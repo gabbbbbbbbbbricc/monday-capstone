@@ -1,0 +1,108 @@
+package kg.ecla.monday.db;
+
+import kg.ecla.monday.model.AppData;
+import kg.ecla.monday.model.PictureStore;
+import kg.ecla.monday.model.Sticker;
+import kg.ecla.monday.security.Session;
+
+import java.io.IOException;
+import java.security.GeneralSecurityException;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Loads and saves everything of the logged-in user. Each DAO class does the SQL of its own
+ * tables; this class puts them together in one transaction, so a save happens completely or
+ * not at all, even if the computer switches off in the middle.
+ */
+public class AppStore {
+
+    private final Database database;
+    private final Session session;
+    private final SettingsDao settings;
+    private final HistoryDao history = new HistoryDao();
+    private final StickerDao stickers;
+    private final PictureDao pictures;
+
+    public AppStore(Database database, Session session) {
+        this.database = database;
+        this.session = session;
+        settings = new SettingsDao(session.crypto());
+        stickers = new StickerDao(session.crypto());
+        pictures = new PictureDao(database, session.user().id(), session.crypto());
+    }
+
+    public PictureStore pictures() {
+        return pictures;
+    }
+
+    /** Everything that was saved, or the examples for a new account. */
+    public AppData load() throws SQLException, GeneralSecurityException {
+        long userId = session.user().id();
+        try (Connection connection = database.connect()) {
+            Map<String, String> saved = settings.findAll(connection, userId);
+            if (saved.isEmpty()) {
+                return AppData.createSampleData(); // every save writes the settings, so there was none yet
+            }
+            AppData data = new AppData();
+            readSettings(saved, data);
+            data.getHistory().addAll(history.findAll(connection, userId));
+            data.getStickers().addAll(stickers.findAll(connection, userId));
+            pictures.loadDrawings(connection, data.getStickers());
+            pictures.deleteUnused(connection, data.getStickers());
+            data.markSaved();
+            return data;
+        }
+    }
+
+    /** Returns false if it didn't work. The data then stays "unsaved", so it is tried again. */
+    public boolean save(AppData data) {
+        try (Connection connection = database.connect()) {
+            connection.setAutoCommit(false); // closing without commit() undoes everything
+            long userId = session.user().id();
+            settings.save(connection, userId, writeSettings(data));
+            history.replaceAll(connection, userId, data.getHistory());
+            stickers.saveAll(connection, userId, data.getStickers());
+            pictures.saveDrawings(connection, data.getStickers());
+            connection.commit();
+        } catch (SQLException | GeneralSecurityException | IOException e) {
+            System.err.println("Could not save: " + e.getMessage());
+            return false;
+        }
+        data.getStickers().forEach(Sticker::markDrawingSaved);
+        data.markSaved();
+        return true;
+    }
+
+    /** At logout: throws the key away. */
+    public void close() {
+        session.crypto().forget();
+    }
+
+    private static Map<String, String> writeSettings(AppData data) {
+        Map<String, String> values = new HashMap<>();
+        values.put("lightMode", String.valueOf(data.isLightMode()));
+        values.put("twelveHours", String.valueOf(data.isTwelveHours()));
+        values.put("noteToolbar", String.valueOf(data.isNoteToolbarShown()));
+        values.put("reminderTimes", data.getReminderTimes());
+        values.put("reminderSound", String.valueOf(data.isReminderSound()));
+        values.put("recentColors", data.getRecentColors());
+        values.put("calendarUrl", data.getCalendarUrl());
+        values.put("dismissedIds", String.join("\n", data.getDismissedIds()));
+        return values;
+    }
+
+    private static void readSettings(Map<String, String> values, AppData data) {
+        data.setLightMode(Boolean.parseBoolean(values.get("lightMode")));
+        data.setTwelveHours(Boolean.parseBoolean(values.get("twelveHours")));
+        data.setNoteToolbarShown(!"false".equals(values.get("noteToolbar")));
+        data.setReminderTimes(values.getOrDefault("reminderTimes", AppData.ALL_REMINDER_TIMES));
+        data.setReminderSound(!"false".equals(values.get("reminderSound")));
+        data.setRecentColors(values.getOrDefault("recentColors", ""));
+        data.setCalendarUrl(values.getOrDefault("calendarUrl", ""));
+        values.getOrDefault("dismissedIds", "").lines().forEach(data.getDismissedIds()::add);
+    }
+}

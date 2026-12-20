@@ -76,7 +76,7 @@ public class StickerWindow {
 
         content = switch (sticker.getType()) {
             case TASK -> new TaskContent(sticker, data);
-            case NOTE -> new NoteContent(sticker, data);
+            case NOTE -> new NoteContent(sticker, data, windows.pictures());
             case DRAWING -> new DrawingContent(sticker, data);
         };
         contentArea.getChildren().add(content);

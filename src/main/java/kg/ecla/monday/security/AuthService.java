@@ -38,7 +38,7 @@ public class AuthService {
         return !users.hasUsers();
     }
 
-    public User createAccount(String username, char[] password, char[] repeated)
+    public Session createAccount(String username, char[] password, char[] repeated)
             throws AuthException, SQLException, GeneralSecurityException {
         String name = username.strip();
         if (name.isEmpty()) {
@@ -57,10 +57,10 @@ public class AuthService {
             throw new AuthException("There is already an account.");
         }
         users.insert(name, PasswordUtil.hash(password), PasswordUtil.newSalt());
-        return users.findByUsername(name).orElseThrow();
+        return openSession(users.findByUsername(name).orElseThrow(), password);
     }
 
-    public User login(String username, char[] password)
+    public Session login(String username, char[] password)
             throws AuthException, SQLException, GeneralSecurityException {
         if (secondsLocked() > 0) {
             throw new AuthException("Too many wrong tries.");
@@ -68,13 +68,18 @@ public class AuthService {
         Optional<User> user = users.findByUsername(username.strip());
         if (user.isPresent() && PasswordUtil.verify(password, user.get().passwordHash())) {
             users.saveLock(new LoginLock(0, 0));
-            return user.get();
+            return openSession(user.get(), password);
         }
         if (user.isEmpty()) {
             PasswordUtil.hash(password); // takes as long as a real check, so time gives nothing away
         }
         countWrongLogin();
         throw new AuthException("Invalid username or password.");
+    }
+
+    /** Makes the key to the user's data. It has its own salt, so it has nothing to do with the stored hash. */
+    private static Session openSession(User user, char[] password) throws GeneralSecurityException {
+        return new Session(user, Crypto.fromPassword(password, user.keySalt()));
     }
 
     /** How long logging in is still blocked. Kept in the database, so a restart doesn't help. */

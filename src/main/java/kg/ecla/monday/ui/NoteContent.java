@@ -2,7 +2,7 @@ package kg.ecla.monday.ui;
 
 import kg.ecla.monday.model.AppData;
 import kg.ecla.monday.model.Sticker;
-import kg.ecla.monday.storage.StickerStorage;
+import kg.ecla.monday.model.PictureStore;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.util.Duration;
@@ -45,7 +45,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -68,6 +67,8 @@ import java.util.Objects;
  * Ctrl+B / Ctrl+I / Ctrl+U, and pasting a picture with Ctrl+V.
  */
 public class NoteContent extends StickerContent {
+
+    private final PictureStore pictures;
 
     private enum Kind {
         TITLE(1.6), SUBTITLE(1.25), TEXT(1.0);
@@ -117,16 +118,17 @@ public class NoteContent extends StickerContent {
     private boolean pinnedSmall;
     private final boolean compact;
 
-    public NoteContent(Sticker sticker, AppData data) {
-        this(sticker, data, false);
+    public NoteContent(Sticker sticker, AppData data, PictureStore pictures) {
+        this(sticker, data, pictures, false);
     }
 
     /**
      * @param compact for widgets and pinned notes: the format buttons start folded away, and
      *                opening them there doesn't change how the full note window looks
      */
-    public NoteContent(Sticker sticker, AppData data, boolean compact) {
+    public NoteContent(Sticker sticker, AppData data, PictureStore pictures, boolean compact) {
         super(sticker, data);
+        this.pictures = pictures;
         this.compact = compact;
         if (compact) {
             getStyleClass().add("compact-note");
@@ -693,7 +695,7 @@ public class NoteContent extends StickerContent {
             return false;
         }
         try {
-            insertPicture(StickerStorage.addPicture(file));
+            insertPicture(pictures.add(file));
         } catch (IOException e) {
             System.err.println("Could not add the picture: " + e.getMessage());
             return false;
@@ -703,7 +705,7 @@ public class NoteContent extends StickerContent {
 
     boolean addPicture(Image image) {
         try {
-            insertPicture(StickerStorage.addPicture(image));
+            insertPicture(pictures.add(image));
         } catch (IOException e) {
             System.err.println("Could not add the picture: " + e.getMessage());
             return false;
@@ -865,21 +867,20 @@ public class NoteContent extends StickerContent {
     }
 
     private Image image(String picture) {
-        return pictureCache.computeIfAbsent(picture, name -> new Image(
-                StickerStorage.pictureFile(name).toUri().toString(), 1000, 1000, true, true, false));
+        return pictureCache.computeIfAbsent(picture, name -> pictures.load(name, 1000, 1000));
     }
 
     /** How a picture line looks in the text: the picture, as wide as fits, at most 260 px high. */
     private Region pictureLine(String picture) {
         HBox line = new HBox();
         line.getStyleClass().add("note-picture-line");
-        if (!Files.exists(StickerStorage.pictureFile(picture))) {
+        Image image = image(picture);
+        if (image == null) {
             Label missing = new Label("Picture not found");
             missing.getStyleClass().add("note-picture-missing");
             line.getChildren().add(missing);
             return line;
         }
-        Image image = image(picture);
         double ratio = image.getWidth() <= 0 ? 1 : image.getHeight() / image.getWidth();
         ImageView view = new ImageView(image);
         view.setPreserveRatio(true);
@@ -906,7 +907,12 @@ public class NoteContent extends StickerContent {
     /** Open / pin or unpin / remove, for a picture in the text or at the top. */
     private ContextMenu pictureMenu(String picture, boolean pinned) {
         MenuItem open = new MenuItem("Open");
-        open.setOnAction(event -> PictureWindow.show(getScene().getWindow(), picture, () -> removePicture(picture)));
+        open.setOnAction(event -> {
+            Image full = pictures.load(picture, 0, 0);
+            if (full != null) {
+                PictureWindow.show(getScene().getWindow(), full, () -> removePicture(picture));
+            }
+        });
         MenuItem pin = new MenuItem(pinned ? "Put into the text" : "Pin to the top");
         pin.setOnAction(event -> {
             if (pinned) {
@@ -943,8 +949,7 @@ public class NoteContent extends StickerContent {
     private void showPictures() {
         pictureStrip.getChildren().clear();
         for (String picture : sticker.getPinnedPictures()) {
-            ImageView view = new ImageView(new Image(StickerStorage.pictureFile(picture).toUri().toString(),
-                    0, 240, true, true, true));
+            ImageView view = new ImageView(pictures.load(picture, 0, 240));
             view.setFitHeight(pinnedHeight());
             view.setPreserveRatio(true);
             Button button = new Button(null, view);

@@ -1,6 +1,7 @@
 package kg.ecla.monday.model;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 /**
  * One task: its text, an optional deadline, and whether it is important or done.
@@ -9,6 +10,7 @@ import java.time.LocalDateTime;
  */
 public class TaskItem {
 
+    private final String id;           // never changes, so the database can find the task again
     private String text;
     private boolean important;
     private boolean urgent;
@@ -23,13 +25,19 @@ public class TaskItem {
     private LocalDateTime completedAt; // null while the task is not done
 
     public TaskItem(String text) {
-        this(text, false, null);
+        this(UUID.randomUUID().toString(), text, false, null);
     }
 
-    public TaskItem(String text, boolean done, LocalDateTime completedAt) {
+    /** For a task that comes from the database. */
+    public TaskItem(String id, String text, boolean done, LocalDateTime completedAt) {
+        this.id = id;
         this.text = text;
         this.done = done;
         this.completedAt = done ? completedAt : null;
+    }
+
+    public String getId() {
+        return id;
     }
 
     public String getText() {

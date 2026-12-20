@@ -58,7 +58,7 @@ public final class Shortcuts {
     }
 
     private static void create(Path shortcut, String argument) throws IOException {
-        Path folder = isInstalled() ? INSTALLED : StickerStorage.dataFolder();
+        Path folder = isInstalled() ? INSTALLED : DataFolder.path();
         Files.createDirectories(folder);
 
         // The module path is too long for a shortcut, so java reads it from a file ("java @file").

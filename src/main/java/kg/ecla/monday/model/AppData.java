@@ -189,29 +189,6 @@ public class AppData {
         return best;
     }
 
-    /**
-     * One area, one sticker: a task sticker holding several lists (possible in Sticky Notes) is
-     * split up, so "Java" and "Home" each get their own card, colour and widget.
-     */
-    public void splitTaskStickers() {
-        for (Sticker sticker : new ArrayList<>(stickers)) {
-            if (sticker.getTaskLists().size() < 2) {
-                continue;
-            }
-            TaskList kept = sticker.getSelectedList();
-            for (TaskList list : new ArrayList<>(sticker.getTaskLists())) {
-                if (list != kept) {
-                    sticker.getTaskLists().remove(list);
-                    Sticker own = createSticker(StickerType.TASK);
-                    own.getTaskLists().clear();
-                    own.getTaskLists().add(list);
-                    own.setTextSize(sticker.getTextSize());
-                }
-            }
-            changed();
-        }
-    }
-
     /** Renames a task sticker's list, and its history too unless another sticker shares the name. */
     public void renameTaskSticker(Sticker sticker, String newName) {
         TaskList list = sticker.getSelectedList();

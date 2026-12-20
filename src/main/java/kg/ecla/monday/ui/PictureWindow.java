@@ -1,6 +1,5 @@
 package kg.ecla.monday.ui;
 
-import kg.ecla.monday.storage.StickerStorage;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
@@ -22,8 +21,7 @@ final class PictureWindow {
     private PictureWindow() {
     }
 
-    static void show(Window owner, String picture, Runnable onRemove) {
-        Image image = new Image(StickerStorage.pictureFile(picture).toUri().toString());
+    static void show(Window owner, Image image, Runnable onRemove) {
         Rectangle2D screen = Screen.getPrimary().getVisualBounds();
         ImageView view = new ImageView(image);
         view.setPreserveRatio(true);

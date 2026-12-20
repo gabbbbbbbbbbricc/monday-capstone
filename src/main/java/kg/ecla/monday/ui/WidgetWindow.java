@@ -227,7 +227,7 @@ public class WidgetWindow {
 
     /** Notes can be written in right here, on the desktop or pinned, not only in the full window. */
     private Node noteBody() {
-        return new NoteContent(sticker, data, true);
+        return new NoteContent(sticker, data, windows.pictures(), true);
     }
 
     private Node drawingBody() {

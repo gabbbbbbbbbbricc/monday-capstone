@@ -1,6 +1,7 @@
 package kg.ecla.monday.ui;
 
 import kg.ecla.monday.model.DisplayMode;
+import kg.ecla.monday.model.PictureStore;
 import kg.ecla.monday.model.Sticker;
 import kg.ecla.monday.model.TaskItem;
 import kg.ecla.monday.model.TaskList;
@@ -56,7 +57,7 @@ class StickerCard extends VBox {
 
         Node preview = switch (sticker.getType()) {
             case TASK -> taskPreview(sticker, board);
-            case NOTE -> notePreview(sticker);
+            case NOTE -> notePreview(sticker, windows.pictures());
             case DRAWING -> drawingPreview(sticker);
         };
         setOnMouseClicked(event -> windows.showSticker(sticker));
@@ -136,14 +137,13 @@ class StickerCard extends VBox {
         return box;
     }
 
-    private static Node notePreview(Sticker sticker) {
+    private static Node notePreview(Sticker sticker, PictureStore pictures) {
         Node text = sticker.getNoteText().isBlank() ? muted("Empty note") : NoteText.view(sticker, MAX_PREVIEW_CHARS);
         if (sticker.getPictures().isEmpty()) {
             return text;
         }
         // The first picture as a small preview.
-        ImageView picture = new ImageView(new javafx.scene.image.Image(kg.ecla.monday.storage.StickerStorage
-                .pictureFile(sticker.getPictures().get(0)).toUri().toString(), CONTENT_WIDTH * 2, 0, true, true, true));
+        ImageView picture = new ImageView(pictures.load(sticker.getPictures().get(0), CONTENT_WIDTH * 2, 0));
         picture.setFitWidth(CONTENT_WIDTH);
         picture.setPreserveRatio(true);
         return new VBox(8, text, picture);

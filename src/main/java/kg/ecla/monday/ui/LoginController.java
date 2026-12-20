@@ -14,9 +14,9 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import kg.ecla.monday.model.User;
 import kg.ecla.monday.security.AuthService;
 import kg.ecla.monday.security.AuthService.AuthException;
+import kg.ecla.monday.security.Session;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -38,12 +38,12 @@ public class LoginController {
     @FXML private Button submitButton;
 
     private AuthService auth;
-    private Consumer<User> onLogin;
+    private Consumer<Session> onLogin;
     private boolean creating;
     private Timeline countdown;
 
     /** Opens the window; onLogin runs after a right password, with the window still open. */
-    public static Stage open(AuthService auth, Consumer<User> onLogin) throws IOException, SQLException {
+    public static Stage open(AuthService auth, Consumer<Session> onLogin) throws IOException, SQLException {
         FXMLLoader loader = new FXMLLoader(LoginController.class.getResource("login.fxml"));
         StackPane root = loader.load();
         Look.apply(root);
@@ -64,7 +64,7 @@ public class LoginController {
         return stage;
     }
 
-    private void init(AuthService auth, Consumer<User> onLogin) throws SQLException {
+    private void init(AuthService auth, Consumer<Session> onLogin) throws SQLException {
         this.auth = auth;
         this.onLogin = onLogin;
         root.getChildren().add(0, new OceanBackground());
@@ -86,9 +86,9 @@ public class LoginController {
         char[] password = passwordField.getText().toCharArray();
         char[] repeated = repeatField.getText().toCharArray();
         // Hashing takes a moment on purpose, so it runs beside the window, not in it.
-        Task<User> work = new Task<>() {
+        Task<Session> work = new Task<>() {
             @Override
-            protected User call() throws Exception {
+            protected Session call() throws Exception {
                 try {
                     return creating ? auth.createAccount(username, password, repeated)
                             : auth.login(username, password);

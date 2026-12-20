@@ -4,7 +4,8 @@ import kg.ecla.monday.model.AppData;
 import kg.ecla.monday.model.DisplayMode;
 import kg.ecla.monday.model.Sticker;
 import kg.ecla.monday.model.StickerType;
-import kg.ecla.monday.storage.StickerStorage;
+import kg.ecla.monday.db.AppStore;
+import kg.ecla.monday.model.PictureStore;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
@@ -57,14 +58,26 @@ public class WindowManager {
     private CollegeCalendar college;
     private Reminders reminders;
     private BoardController controller;
+    private final AppStore store;
     private Stage boardStage;
     private Timeline autoSave;
     private Runnable onLogout = () -> { };
     /** True while quit() is shutting down, so closing windows doesn't mark stickers as closed. */
     private boolean quitting = false;
 
-    public WindowManager(AppData data) {
+    public WindowManager(AppData data, AppStore store) {
         this.data = data;
+        this.store = store;
+    }
+
+    PictureStore pictures() {
+        return store.pictures();
+    }
+
+    /** Saves before closing. If that fails, asks whether to close anyway and lose the last changes. */
+    private boolean saveBeforeClosing(String action) {
+        return store.save(data) || Dialogs.confirm(boardStage, action + " without saving?",
+                "Monday could not save your last changes. Is the disk full?", action);
     }
 
     /** @param hidden true to start in the tray, without the main window */
@@ -303,16 +316,20 @@ public class WindowManager {
 
     /** Saves and exits. Widgets and open stickers come back next time. */
     public void quit() {
+        if (!saveBeforeClosing("Quit")) {
+            return;
+        }
         quitting = true;
-        StickerStorage.save(data);
         tray.remove();
         Platform.exit();
     }
 
     /** Saves, then closes every window and stops every timer, so nothing of the user stays behind. */
     public void logout() {
+        if (!saveBeforeClosing("Log out")) {
+            return;
+        }
         quitting = true;
-        StickerStorage.save(data);
         autoSave.stop();
         reminders.stop();
         college.stop();
@@ -328,7 +345,7 @@ public class WindowManager {
         // A Timeline runs its action on the JavaFX thread, so it may safely read the UI and data.
         autoSave = new Timeline(new KeyFrame(AUTO_SAVE_INTERVAL, event -> {
             if (data.isUnsaved()) {
-                StickerStorage.save(data);
+                store.save(data);
             }
         }));
         autoSave.setCycleCount(Timeline.INDEFINITE);

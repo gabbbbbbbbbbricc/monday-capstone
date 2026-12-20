@@ -19,6 +19,7 @@ class CollegeCalendar {
 
     private final AppData data;
     private final WindowManager windows;
+    private Timeline hourly;
     private final ReadOnlyStringWrapper status = new ReadOnlyStringWrapper("Not connected");
 
     CollegeCalendar(AppData data, WindowManager windows) {
@@ -30,8 +31,6 @@ class CollegeCalendar {
     ReadOnlyStringProperty statusProperty() {
         return status.getReadOnlyProperty();
     }
-
-    private Timeline hourly;
 
     void stop() {
         hourly.stop();

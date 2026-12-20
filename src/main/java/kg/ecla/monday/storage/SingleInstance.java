@@ -15,8 +15,8 @@ import java.nio.file.StandardOpenOption;
  */
 public final class SingleInstance {
 
-    private static final Path LOCK_FILE = StickerStorage.dataFolder().resolve("running.lock");
-    private static final Path SHOW_REQUEST = StickerStorage.dataFolder().resolve("show-request");
+    private static final Path LOCK_FILE = DataFolder.path().resolve("running.lock");
+    private static final Path SHOW_REQUEST = DataFolder.path().resolve("show-request");
 
     /** Kept in a field, because the lock is released when this object is garbage collected. */
     private static FileLock lock;
