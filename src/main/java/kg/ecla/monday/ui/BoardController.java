@@ -50,7 +50,7 @@ import java.util.Set;
  */
 public class BoardController {
 
-    private enum Page { TODAY, MATRIX, TASKS, NOTES, SKETCHES, PROGRESS, SETTINGS }
+    private enum Page { TODAY, MATRIX, TASKS, TABLE, NOTES, SKETCHES, PROGRESS, SETTINGS }
 
     /** Which tasks Today and All tasks show: everything, only college or only the rest. */
     private enum Scope { ALL, STUDY, LIFE }
@@ -68,6 +68,7 @@ public class BoardController {
     @FXML private ToggleButton matrixButton;
     @FXML private ToggleButton settingsButton;
     @FXML private ToggleButton tasksButton;
+    @FXML private ToggleButton tableButton;
     @FXML private ToggleButton notesButton;
     @FXML private ToggleButton sketchesButton;
     @FXML private ToggleButton progressButton;
@@ -97,6 +98,7 @@ public class BoardController {
     private static final String LIFE = "Life";
     private Scope scope = Scope.ALL;
     private SettingsView settingsView;
+    private TaskTableView tableView;
 
     /**
      * Typing in a sticker changes the data on every key press. Instead of redrawing the board
@@ -110,6 +112,7 @@ public class BoardController {
         this.windows = windows;
 
         settingsView = new SettingsView(data, windows);
+        tableView = new TaskTableView(data, windows.store(), this, windows);
         root.getChildren().add(0, ocean);
         root.getChildren().add(undoBar);
         StackPane.setAlignment(undoBar, Pos.BOTTOM_CENTER);
@@ -119,6 +122,7 @@ public class BoardController {
         Icons.add(matrixButton, "icon-matrix");
         Icons.add(settingsButton, "icon-settings");
         Icons.add(tasksButton, "icon-check");
+        Icons.add(tableButton, "icon-table");
         Icons.add(notesButton, "icon-note");
         Icons.add(sketchesButton, "icon-brush");
         Icons.add(progressButton, "icon-chart");
@@ -205,7 +209,11 @@ public class BoardController {
         }
         int index = data.getStickers().indexOf(sticker);
         windows.deleteSticker(sticker);
-        undoBar.offer("Deleted \"" + sticker.getTitle() + "\"", () -> data.restoreSticker(sticker, index));
+        offerUndo("Deleted \"" + sticker.getTitle() + "\"", () -> data.restoreSticker(sticker, index));
+    }
+
+    void offerUndo(String text, Runnable undo) {
+        undoBar.offer(text, undo);
     }
 
     void tickTask(Sticker sticker, TaskList list, TaskItem task, boolean done) {
@@ -246,6 +254,7 @@ public class BoardController {
                             "No task lists yet. Create one with the Task list button.");
                     addScopeSwitch();
                 }
+                case TABLE -> show("Task table", tableView.refresh(), tableView);
                 case NOTES -> showCards("Notes", "Thoughts worth keeping", ofType(StickerType.NOTE),
                         "No notes yet. Create one with the Note button.");
                 case SKETCHES -> showCards("Sketches", "Doodles and diagrams", ofType(StickerType.DRAWING),

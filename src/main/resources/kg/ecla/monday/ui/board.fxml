@@ -30,6 +30,7 @@
                 <ToggleButton fx:id="todayButton" text="Today" userData="TODAY" toggleGroup="$pages" selected="true" onAction="#onPageChosen" styleClass="nav-button"/>
                 <ToggleButton fx:id="matrixButton" text="Priorities" userData="MATRIX" toggleGroup="$pages" onAction="#onPageChosen" styleClass="nav-button"/>
                 <ToggleButton fx:id="tasksButton" text="All tasks" userData="TASKS" toggleGroup="$pages" onAction="#onPageChosen" styleClass="nav-button"/>
+                <ToggleButton fx:id="tableButton" text="Task table" userData="TABLE" toggleGroup="$pages" onAction="#onPageChosen" styleClass="nav-button"/>
                 <ToggleButton fx:id="notesButton" text="Notes" userData="NOTES" toggleGroup="$pages" onAction="#onPageChosen" styleClass="nav-button"/>
                 <ToggleButton fx:id="sketchesButton" text="Sketches" userData="SKETCHES" toggleGroup="$pages" onAction="#onPageChosen" styleClass="nav-button"/>
                 <ToggleButton fx:id="progressButton" text="Progress" userData="PROGRESS" toggleGroup="$pages" onAction="#onPageChosen" styleClass="nav-button"/>
@@ -60,9 +61,9 @@
                         <HBox spacing="8" alignment="CENTER_LEFT">
                             <TextField fx:id="searchField" promptText="Search everything" styleClass="search-field"/>
                             <Region HBox.hgrow="ALWAYS"/>
-                            <Button fx:id="newNoteButton" text="Note" onAction="#onNewNote" styleClass="soft-button"/>
-                            <Button fx:id="newSketchButton" text="Sketch" onAction="#onNewDrawing" styleClass="soft-button"/>
-                            <Button fx:id="newAreaButton" text="Task list" onAction="#onNewTask" styleClass="primary-button"/>
+                            <Button fx:id="newNoteButton" minWidth="-Infinity" text="Note" onAction="#onNewNote" styleClass="soft-button"/>
+                            <Button fx:id="newSketchButton" minWidth="-Infinity" text="Sketch" onAction="#onNewDrawing" styleClass="soft-button"/>
+                            <Button fx:id="newAreaButton" minWidth="-Infinity" text="Task list" onAction="#onNewTask" styleClass="primary-button"/>
                         </HBox>
                         <VBox spacing="2">
                             <Label fx:id="pageTitle" styleClass="page-title"/>

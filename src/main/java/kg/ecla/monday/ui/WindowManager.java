@@ -70,6 +70,10 @@ public class WindowManager {
         this.store = store;
     }
 
+    AppStore store() {
+        return store;
+    }
+
     PictureStore pictures() {
         return store.pictures();
     }

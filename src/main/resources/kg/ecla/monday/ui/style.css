@@ -569,12 +569,12 @@
 
 /* ----- Tasks ----- */
 
-.task-row .check-box {
+.task-row .check-box, .table-page .check-box {
     -fx-text-fill: -note-text;
     -fx-label-padding: 0 0 0 9;
 }
 
-.task-row .check-box > .box {
+.task-row .check-box > .box, .table-page .check-box > .box {
     -fx-background-color: transparent;
     -fx-border-color: -note-muted;
     -fx-border-width: 1.5;
@@ -583,16 +583,16 @@
     -fx-padding: 2;
 }
 
-.task-row .check-box:hover > .box, .task-row .check-box:focused > .box {
+.task-row .check-box:hover > .box, .task-row .check-box:focused > .box, .table-page .check-box:hover > .box, .table-page .check-box:focused > .box {
     -fx-border-color: -note-accent;
 }
 
-.task-row .check-box:selected > .box {
+.task-row .check-box:selected > .box, .table-page .check-box:selected > .box {
     -fx-background-color: -note-accent;
     -fx-border-color: -note-accent;
 }
 
-.task-row .check-box:selected > .box > .mark {
+.task-row .check-box:selected > .box > .mark, .table-page .check-box:selected > .box > .mark {
     -fx-background-color: -note-bg;
 }
 
@@ -1944,4 +1944,98 @@
 
 .icon-logout {
     -fx-shape: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z";
+}
+
+/* ----- Task table and report ----- */
+
+.icon-table {
+    -fx-shape: "M3 4h18v4H3z M3 10h7v4H3z M12 10h9v4h-9z M3 16h7v4H3z M12 16h9v4h-9z";
+}
+
+.picture-window {
+    -glass: rgba(167, 212, 255, 0.10);
+    -glass-strong: rgba(167, 212, 255, 0.18);
+}
+
+.light .picture-window, .light.picture-window {
+    -glass: rgba(20, 70, 100, 0.10);
+    -glass-strong: rgba(20, 70, 100, 0.18);
+}
+
+.form-problem {
+    -fx-text-fill: #f29a86;
+}
+
+.light .form-problem, .light.form-problem {
+    -fx-text-fill: #b3372a;
+}
+
+.table-page .table-view {
+    -fx-background-color: -note-bg;
+    -fx-background-radius: 10;
+    -fx-background-insets: 0;
+    -fx-border-color: -note-border;
+    -fx-border-radius: 10;
+    -fx-padding: 1;
+}
+
+.table-page .column-header-background, .table-page .column-header, .table-page .filler {
+    -fx-background-color: transparent;
+}
+
+.table-page .column-header {
+    -fx-size: 36;
+    -fx-border-color: transparent transparent -note-border transparent;
+}
+
+.table-page .column-header .label {
+    -fx-alignment: center-left;
+    -fx-font-weight: normal;
+    -fx-text-fill: -note-muted;
+    -fx-padding: 0 8 0 8;
+}
+
+.table-page .column-header .arrow {
+    -fx-background-color: -note-muted;
+}
+
+.table-page .table-row-cell {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -glass transparent;
+}
+
+.table-page .table-row-cell:filled:hover {
+    -fx-background-color: -glass;
+}
+
+.table-page .table-row-cell:filled:selected {
+    -fx-background-color: -glass-strong;
+}
+
+.table-page .table-row-cell:empty {
+    -fx-border-color: transparent;
+}
+
+.table-page .table-cell {
+    -fx-border-color: transparent;
+    -fx-alignment: center-left;
+    -fx-text-fill: -note-text;
+    -fx-padding: 0 8 0 8;
+}
+
+.combo-box {
+    -fx-background-color: -fx-control-inner-background;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: -note-border;
+    -fx-border-radius: 8;
+}
+
+.combo-box:focused {
+    -fx-border-color: -note-accent;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: -note-text;
+    -fx-padding: 7 11 7 11;
 }
