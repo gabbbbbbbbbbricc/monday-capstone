@@ -87,3 +87,18 @@ From then on there is a new entry for every working session.
 - **How it was checked:** tests that save everything and load it again, look for readable text in
   the database file, break a save half-way, change encrypted data, and use the wrong key; then the
   login test and the 108 window checks.
+
+## 20 December 2026, fourth session
+
+- **Tool and model:** Claude Code, Claude Opus 5.5
+- **Purpose:** the task table with filters, the report, and clear messages for wrong input.
+- **Prompt (summary):** the teacher allows fewer than 10 days of commits; continue, and put
+  everything into the repository.
+- **Result:** the Task table page (`TaskTableView`, `TaskDialog`) and `ReportDao` with a JOIN and
+  a GROUP BY query.
+- **Where the AI was wrong:** in the first version the Save button was cut off as soon as an error
+  message appeared, and the style sheet used a colour that the new window did not know. Seen on
+  screenshots and in the program's output, then fixed.
+- **How it was checked:** a test that adds, edits, moves, filters, sorts, ticks, deletes and
+  restores tasks through the real buttons, tries an empty title and 31 February, and logs in
+  again; then all earlier tests.

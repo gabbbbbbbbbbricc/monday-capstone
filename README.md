@@ -20,7 +20,8 @@ Capstone project for Java Programming Language, EC LA, Fall 2026.
 | Account, login, lockout (30 s after 5 wrong tries) and logout | works |
 | SQLite database with related tables | works |
 | Encrypted titles, notes, pictures and settings (AES-GCM) | works |
-| Task table (`TableView`) with filter and report | planned |
+| Task table (`TableView`) with filters, adding, editing and deleting | works |
+| Report by list: open, overdue and finished tasks | works |
 | Backup and restore | planned |
 | Windows installer | planned |
 
@@ -54,7 +55,8 @@ one SQLite file, `monday.db`.
 
 A sticker is a note, a sketch or a task list. `tasks.list_id` points to `task_lists.id`,
 `task_lists.sticker_id` to `stickers.id`, and `stickers.user_id` to `users.id`. Deleting a
-sticker deletes its list and tasks (`ON DELETE CASCADE`). Loading the tasks joins these tables.
+sticker deletes its list and tasks (`ON DELETE CASCADE`). The task table joins these tables to show
+each task with the name of its list, and the report counts the tasks of each list (`ReportDao`).
 
 Names of task lists, dates and usernames are readable in the file; titles and notes are not.
 
