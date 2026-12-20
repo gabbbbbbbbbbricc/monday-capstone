@@ -53,16 +53,16 @@ import java.util.Set;
 public final class StickerStorage {
 
     private static final Path DATA_FOLDER = Path.of(
-            System.getProperty("monday.data", System.getProperty("user.home") + "/.monday"));
+            System.getProperty("monday.data", System.getProperty("user.home") + "/.monday-capstone"));
     private static final Path STATE_FILE = DATA_FOLDER.resolve("monday.properties");
 
-    /** Data of Sticky Notes, the app Monday grew out of. Only read (once), never changed. */
-    private static final Path STICKY_NOTES_FOLDER = Path.of(System.getProperty("user.home"), ".sticky-notes");
+    /** Data of Sticky Notes is only imported if it is put here, never from the user's own folder. */
+    private static final Path STICKY_NOTES_FOLDER = DATA_FOLDER.resolve("import");
 
     /** Save files of earlier versions of this app, read once if STATE_FILE doesn't exist yet. */
     private static final List<Path> OLD_STATE_FILES = List.of(
             STICKY_NOTES_FOLDER.resolve("stickers.properties"),
-            Path.of(System.getProperty("user.home"), "sticky-stickers.properties"));
+            STICKY_NOTES_FOLDER.resolve("sticky-stickers.properties"));
 
     private StickerStorage() {
     }

@@ -12,21 +12,21 @@ import java.util.concurrent.TimeUnit;
  * Windows shortcuts that start Monday without Maven or VS Code: one on the desktop, and one in
  * the user's own Startup folder, which is how "Start with Windows" works.
  *
- * They run the installed Java. If update-monday.cmd has installed the everyday copy
- * (%USERPROFILE%\Monday), they always start that one, never the code that is being worked on.
+ * They run the installed Java. If there is an installed copy
+ * (%USERPROFILE%\MondayCapstone), they always start that one, never the code that is being worked on.
  * Otherwise they use the module path this copy was started with.
  * (An own Monday.exe would be nicer, but Windows may block programs without a paid signature.)
  */
 public final class Shortcuts {
 
     private static final Path STARTUP = Path.of(System.getProperty("monday.startup",
-            System.getenv("APPDATA") + "\\Microsoft\\Windows\\Start Menu\\Programs\\Startup"), "Monday.lnk");
+            System.getenv("APPDATA") + "\\Microsoft\\Windows\\Start Menu\\Programs\\Startup"), "Monday Capstone.lnk");
 
     private static final String MODULES = System.getProperty("jdk.module.path", "");
 
-    /** The everyday copy that update-monday.cmd installs. */
+    /** The installed copy, if there is one. */
     private static final Path INSTALLED = Path.of(System.getProperty("monday.install",
-            System.getProperty("user.home") + "\\Monday"));
+            System.getProperty("user.home") + "\\MondayCapstone"));
 
     private Shortcuts() {
     }
@@ -54,7 +54,7 @@ public final class Shortcuts {
 
     public static void putOnDesktop() throws IOException {
         // Windows knows where the desktop is; with OneDrive it isn't in the usual place.
-        create(Path.of(System.getProperty("monday.desktop", "DESKTOP"), "Monday.lnk"), "");
+        create(Path.of(System.getProperty("monday.desktop", "DESKTOP"), "Monday Capstone.lnk"), "");
     }
 
     private static void create(Path shortcut, String argument) throws IOException {
