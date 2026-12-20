@@ -54,3 +54,18 @@ From then on there is a new entry for every working session.
   shortcut names.
 - **How it was checked:** the copy compiles, and the automated window checks were run on it with
   a temporary data folder.
+
+## 20 December 2026, second session
+
+- **Tool and model:** Claude Code, Claude Opus 5.5
+- **Purpose:** the database, creating an account, login, lockout and logout.
+- **Prompt (summary):** the teacher approved Monday as the topic; start building the project by
+  the criteria and explain the steps simply.
+- **Result:** SQLite with `users` and `login_lock`, salted PBKDF2 hashes (`PasswordUtil`), the
+  login rules (`AuthService`), the login window, and a Log out button that closes everything.
+- **Where the AI was wrong:** the login card was stretched over the whole window; this was seen on
+  a screenshot and fixed. One of its tests also counted a reminder window as an open note and
+  reported a failure that was not there; the test was corrected.
+- **How it was checked:** tests for every login rule, including a restart during the lockout, a
+  clock that was set back and an SQL injection attempt as the username; a run through the real
+  windows; and the 108 earlier window checks.
