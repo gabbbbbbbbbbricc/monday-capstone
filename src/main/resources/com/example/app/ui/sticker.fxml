@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.RadioMenuItem?>
+<?import javafx.scene.control.SeparatorMenuItem?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+
+<!--
+  The frame of a full sticker window (the editor). There is no fx:controller here:
+  StickerWindow sets itself as the controller with loader.setController(this).
+  The root carries one "theme-..." class, which StickerWindow swaps to recolour the sticker.
+-->
+<BorderPane fx:id="root" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            styleClass="sticker" stylesheets="@style.css">
+
+    <!-- Header bar: drag it to move the sticker. -->
+    <top>
+        <HBox fx:id="header" styleClass="sticker-header" spacing="1" alignment="CENTER_LEFT">
+            <TextField fx:id="titleField" styleClass="title-field" prefWidth="140" minWidth="60"/>
+            <Region HBox.hgrow="ALWAYS" minWidth="12"/>
+
+            <!-- Text size. userData is a TextSize name. -->
+            <fx:define>
+                <ToggleGroup fx:id="textSizeGroup"/>
+            </fx:define>
+            <MenuButton fx:id="textSizeMenu" minWidth="-Infinity" text="Aa" styleClass="header-button">
+                <tooltip><Tooltip text="Text size"/></tooltip>
+                <items>
+                    <RadioMenuItem text="Small" userData="SMALL" toggleGroup="$textSizeGroup" onAction="#onTextSizeChosen"/>
+                    <RadioMenuItem text="Medium" userData="MEDIUM" toggleGroup="$textSizeGroup" onAction="#onTextSizeChosen"/>
+                    <RadioMenuItem text="Large" userData="LARGE" toggleGroup="$textSizeGroup" onAction="#onTextSizeChosen"/>
+                    <RadioMenuItem text="Extra large" userData="EXTRA_LARGE" toggleGroup="$textSizeGroup" onAction="#onTextSizeChosen"/>
+                </items>
+            </MenuButton>
+
+            <MenuButton text="+" minWidth="-Infinity" styleClass="header-button">
+                <tooltip><Tooltip text="New sticker and more"/></tooltip>
+                <items>
+                    <MenuItem text="New task list" onAction="#onNewTaskSticker"/>
+                    <MenuItem text="New note" onAction="#onNewNoteSticker"/>
+                    <MenuItem text="New sketch" onAction="#onNewDrawingSticker"/>
+                    <SeparatorMenuItem/>
+                    <MenuItem text="Show Monday" onAction="#onShowBoard"/>
+                    <MenuItem text="Quit (widgets come back next time)" onAction="#onQuit"/>
+                </items>
+            </MenuButton>
+
+            <!-- Colour: StickerWindow fills the menu with all themes. -->
+            <MenuButton fx:id="themeMenu" minWidth="-Infinity" styleClass="header-button">
+                <tooltip><Tooltip text="Colour"/></tooltip>
+                <graphic><Region styleClass="theme-dot"/></graphic>
+            </MenuButton>
+
+            <!-- StickerWindow puts the OpacityButton in here. -->
+            <HBox fx:id="opacityBox" minWidth="-Infinity"/>
+
+            <!-- StickerWindow adds the icons and tooltips of these two. -->
+            <Button fx:id="widgetButton" styleClass="header-button" onAction="#onMakeWidget"/>
+            <Button fx:id="pinButton" styleClass="header-button" onAction="#onFocusPin"/>
+
+            <Button fx:id="closeButton" styleClass="header-button, close-button" onAction="#onClose">
+            </Button>
+        </HBox>
+    </top>
+
+    <!-- StickerWindow puts the Task, Note or Drawing content in here. -->
+    <center>
+        <StackPane fx:id="contentArea" styleClass="sticker-body"/>
+    </center>
+</BorderPane>

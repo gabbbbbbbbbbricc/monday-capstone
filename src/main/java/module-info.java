@@ -1,0 +1,16 @@
+module com.example.app {
+    // "transitive" also re-exports javafx.graphics (Stage, Scene, ...) to users of this module.
+    requires transitive javafx.controls;
+    requires javafx.fxml;
+    // The rich text editor of notes (bold, italic, lists). Official, but still an "incubator" module.
+    requires jfx.incubator.richtext;
+    // Part of the JDK itself (not an extra library): ImageIO writes the drawings as PNG files.
+    requires java.desktop;
+    // Also part of the JDK: downloads the college calendar.
+    requires java.net.http;
+
+    // FXML needs reflective access to the @FXML fields and methods of the ui controllers.
+    opens com.example.app.ui to javafx.fxml;
+    // JavaFX needs to reach MainApp to start the app.
+    exports com.example.app;
+}

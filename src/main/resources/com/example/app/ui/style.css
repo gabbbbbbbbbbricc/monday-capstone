@@ -1,0 +1,1921 @@
+/*
+ * Monday: a night sea under moonlight.
+ *
+ * Each ".theme-..." class sets the SAME colour variables ("looked-up colours"). Sticker
+ * windows, widgets and cards carry one theme class and only use the variables, so swapping
+ * the class recolours them. To add a colour, copy a block and add its name to Sticker.THEMES.
+ *
+ * -fx-base, -fx-accent, -fx-focus-color and -fx-control-inner-background belong to JavaFX's
+ * own "Modena" skin; setting them makes menus, date pickers and scroll bars match as well.
+ */
+
+.board {
+    -note-bg: #0d2433;
+    -note-header: #12303f;
+    -note-border: #24475b;
+    -note-text: #eaf2f5;
+    -note-muted: #9db4c2;
+    -note-accent: #a7d4ff;
+    -glass: rgba(167, 212, 255, 0.10);
+    -glass-strong: rgba(167, 212, 255, 0.18);
+    -warning: #ff9d8a;
+    -fx-base: #12303f;
+    -fx-accent: #a7d4ff;
+    -fx-focus-color: #a7d4ff;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #0a1e2b;
+}
+
+.theme-lagoon {
+    -note-bg: #132b3c;
+    -note-header: #1a3649;
+    -note-border: #2e536b;
+    -note-text: #eaf2f5;
+    -note-muted: #a5b2ba;
+    -note-accent: #7cc4f0;
+    -fx-base: #1e3a4e;
+    -fx-accent: #7cc4f0;
+    -fx-focus-color: #7cc4f0;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #0f222f;
+}
+
+.theme-coral {
+    -note-bg: #1b2934;
+    -note-header: #2a313a;
+    -note-border: #534649;
+    -note-text: #eaf2f5;
+    -note-muted: #a8b2b7;
+    -note-accent: #f29a86;
+    -fx-base: #31343c;
+    -fx-accent: #f29a86;
+    -fx-focus-color: #f29a86;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #152029;
+}
+
+.theme-kelp {
+    -note-bg: #142c35;
+    -note-header: #1c373b;
+    -note-border: #32554c;
+    -note-text: #eaf2f5;
+    -note-muted: #a6b3b8;
+    -note-accent: #86c98f;
+    -fx-base: #1f3c3e;
+    -fx-accent: #86c98f;
+    -fx-focus-color: #86c98f;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #102229;
+}
+
+.theme-jellyfish {
+    -note-bg: #17293c;
+    -note-header: #223249;
+    -note-border: #41496b;
+    -note-text: #eaf2f5;
+    -note-muted: #a6b2ba;
+    -note-accent: #b9a3f2;
+    -fx-base: #27354e;
+    -fx-accent: #b9a3f2;
+    -fx-focus-color: #b9a3f2;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #12202f;
+}
+
+.theme-starfish {
+    -note-bg: #1b2b33;
+    -note-header: #293537;
+    -note-border: #515143;
+    -note-text: #eaf2f5;
+    -note-muted: #a8b2b7;
+    -note-accent: #eabf6f;
+    -fx-base: #303a39;
+    -fx-accent: #eabf6f;
+    -fx-focus-color: #eabf6f;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #152228;
+}
+
+.theme-anemone {
+    -note-bg: #1b2838;
+    -note-header: #2a2f41;
+    -note-border: #524459;
+    -note-text: #eaf2f5;
+    -note-muted: #a8b1b9;
+    -note-accent: #ee93b8;
+    -fx-base: #303345;
+    -fx-accent: #ee93b8;
+    -fx-focus-color: #ee93b8;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #151f2c;
+}
+
+.theme-seafoam {
+    -note-bg: #132d39;
+    -note-header: #1b3943;
+    -note-border: #2f595e;
+    -note-text: #eaf2f5;
+    -note-muted: #a5b3b9;
+    -note-accent: #7fd6c8;
+    -fx-base: #1e3e47;
+    -fx-accent: #7fd6c8;
+    -fx-focus-color: #7fd6c8;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #0f232c;
+}
+
+.theme-moonlight {
+    -note-bg: #192d3b;
+    -note-header: #263947;
+    -note-border: #485b67;
+    -note-text: #eaf2f5;
+    -note-muted: #a7b3b9;
+    -note-accent: #cfdce6;
+    -fx-base: #2b3f4c;
+    -fx-accent: #cfdce6;
+    -fx-focus-color: #cfdce6;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #14232e;
+}
+
+.theme-urchin {
+    -note-bg: #15293c;
+    -note-header: #1e3149;
+    -note-border: #38486c;
+    -note-text: #eaf2f5;
+    -note-muted: #a6b2ba;
+    -note-accent: #9aa0f5;
+    -fx-base: #22354f;
+    -fx-accent: #9aa0f5;
+    -fx-focus-color: #9aa0f5;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #10202f;
+}
+
+.theme-storm {
+    -note-bg: #142937;
+    -note-header: #1d3240;
+    -note-border: #344957;
+    -note-text: #eaf2f5;
+    -note-muted: #a6b2b8;
+    -note-accent: #8fa3b3;
+    -fx-base: #203543;
+    -fx-accent: #8fa3b3;
+    -fx-focus-color: #8fa3b3;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #10202b;
+}
+
+.theme-orca {
+    -note-bg: #0b0f13;
+    -note-header: #1b1f23;
+    -note-border: #474b4e;
+    -note-text: #eaf2f5;
+    -note-muted: #a3a9ad;
+    -note-accent: #f2f5f6;
+    -fx-base: #22262a;
+    -fx-accent: #f2f5f6;
+    -fx-focus-color: #f2f5f6;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #090c0f;
+}
+
+.theme-abyss {
+    -note-bg: #051520;
+    -note-header: #0a1d2b;
+    -note-border: #183248;
+    -note-text: #eaf2f5;
+    -note-muted: #a1abb1;
+    -note-accent: #4f86b8;
+    -fx-base: #0c202f;
+    -fx-accent: #4f86b8;
+    -fx-focus-color: #4f86b8;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #041019;
+}
+
+.theme-cloud {
+    -note-bg: #dde8ef;
+    -note-header: #e9f0f5;
+    -note-border: #b0c9da;
+    -note-text: #182b38;
+    -note-muted: #495a66;
+    -note-accent: #2f6f9f;
+    -fx-base: #dde8ef;
+    -fx-accent: #2f6f9f;
+    -fx-focus-color: #2f6f9f;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #f1f6f9;
+}
+
+.theme-shell {
+    -note-bg: #f0e6dc;
+    -note-header: #f5efe8;
+    -note-border: #ddc4b3;
+    -note-text: #182b38;
+    -note-muted: #4e5a61;
+    -note-accent: #a8623f;
+    -fx-base: #f0e6dc;
+    -fx-accent: #a8623f;
+    -fx-focus-color: #a8623f;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #f9f5f1;
+}
+
+/* ===================================================================== */
+/*                           MAIN WINDOW                                 */
+/* ===================================================================== */
+
+.sticker, .widget-root {
+    -glass: rgba(167, 212, 255, 0.10);
+    -glass-strong: rgba(167, 212, 255, 0.18);
+    -warning: #ff9d8a;
+}
+
+.board, .sticker, .widget-root {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+}
+
+.ocean {
+    -fx-background-color: linear-gradient(to bottom, #03121d 0%, #061c2a 55%, #0d2c3d 100%);
+}
+
+.sidebar {
+    -fx-background-color: rgba(3, 14, 23, 0.55);
+    -fx-border-color: transparent rgba(167, 212, 255, 0.08) transparent transparent;
+    -fx-padding: 24 14 16 14;
+    -fx-pref-width: 220;
+}
+
+.brand {
+    -fx-font-family: "Segoe UI Light";
+    -fx-font-size: 32px;
+    -fx-text-fill: -note-text;
+    -fx-padding: 0 0 0 12;
+}
+
+.brand-date {
+    -fx-text-fill: -note-muted;
+    -fx-padding: 0 0 18 13;
+}
+
+.sidebar-heading {
+    -fx-background-color: transparent;
+    -fx-text-fill: -note-muted;
+    -fx-alignment: center-left;
+    -fx-graphic-text-gap: 8;
+    -fx-padding: 12 0 4 12;
+}
+
+.sidebar-heading:hover {
+    -fx-text-fill: -note-text;
+}
+
+.sidebar-heading .icon {
+    -fx-background-color: -note-muted;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-text-fill: -note-text;
+    -fx-alignment: center-left;
+    -fx-graphic-text-gap: 12;
+    -fx-padding: 8 12 8 12;
+    -fx-max-width: infinity;
+}
+
+.nav-button .label {
+    -fx-text-fill: -note-text;
+}
+
+.nav-button .icon {
+    -fx-background-color: -note-muted;
+}
+
+.nav-button:hover {
+    -fx-background-color: -glass;
+}
+
+.nav-button:selected {
+    -fx-background-color: -glass-strong;
+}
+
+.nav-button:selected .icon {
+    -fx-background-color: -note-accent;
+}
+
+.nav-button:focus-visible {
+    -fx-border-color: -note-accent;
+    -fx-border-radius: 10;
+}
+
+.area-dot, .theme-dot {
+    -fx-background-color: -note-accent;
+    -fx-background-radius: 6;
+    -fx-min-width: 10px;
+    -fx-min-height: 10px;
+    -fx-max-width: 10px;
+    -fx-max-height: 10px;
+}
+
+.theme-dot {
+    -fx-min-width: 12px;
+    -fx-min-height: 12px;
+    -fx-max-width: 12px;
+    -fx-max-height: 12px;
+    -fx-border-color: -note-bg;
+    -fx-border-width: 0;
+}
+
+.nav-button .area-count {
+    -fx-text-fill: -note-muted;
+}
+
+.page-header {
+    -fx-padding: 22 28 14 28;
+}
+
+.page-title {
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 28px;
+    -fx-text-fill: -note-text;
+}
+
+.page-subtitle, .empty-message {
+    -fx-text-fill: -note-muted;
+    -fx-font-size: 14px;
+}
+
+.page {
+    -fx-padding: 8 28 110 28;
+}
+
+.section-title {
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 16px;
+    -fx-text-fill: -note-text;
+}
+
+/* ----- Fields and buttons ----- */
+
+.text-input, .date-picker, .date-picker > .text-field {
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-background-color: -fx-control-inner-background;
+    -fx-border-color: -note-border;
+    -fx-border-radius: 8;
+    -fx-text-fill: -note-text;
+    -fx-prompt-text-fill: -note-muted;
+    -fx-highlight-fill: -note-accent;
+    -fx-highlight-text-fill: -note-bg;
+    -fx-padding: 7 11 7 11;
+}
+
+.date-picker {
+    -fx-padding: 0;
+}
+
+.date-picker > .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.date-picker > .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.text-input:focused, .date-picker:focused {
+    -fx-border-color: -note-accent;
+}
+
+.text-input.wrong, .date-picker.wrong {
+    -fx-border-color: #f29a86;
+}
+
+.search-field {
+    -fx-pref-width: 280;
+    -fx-background-radius: 18;
+    -fx-border-radius: 18;
+    -fx-padding: 8 16 8 16;
+}
+
+.soft-button, .reminder .button {
+    -fx-background-color: -glass;
+    -fx-background-radius: 8;
+    -fx-text-fill: -note-text;
+    -fx-graphic-text-gap: 8;
+    -fx-padding: 8 14 8 14;
+}
+
+.soft-button:hover, .reminder .button:hover {
+    -fx-background-color: -glass-strong;
+}
+
+.soft-button:selected {
+    -fx-background-color: -note-accent;
+    -fx-text-fill: -note-bg;
+}
+
+.primary-button, .reminder .button.primary-button {
+    -fx-background-color: #2563eb;
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-graphic-text-gap: 8;
+    -fx-padding: 8 14 8 14;
+}
+
+.primary-button .icon {
+    -fx-background-color: white;
+}
+
+.primary-button:hover, .reminder .button.primary-button:hover {
+    -fx-background-color: #3b76f0;
+}
+
+.soft-button:focus-visible, .primary-button:focus-visible, .header-button:focus-visible, .link-button:focus-visible {
+    -fx-border-color: -note-accent;
+    -fx-border-radius: 8;
+}
+
+.link-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -note-muted;
+    -fx-padding: 4 4 4 4;
+    -fx-font-size: 12px;
+}
+
+.link-button:hover {
+    -fx-text-fill: -note-text;
+    -fx-underline: true;
+}
+
+.undo-bar {
+    -fx-background-color: #eaf2f5;
+    -fx-background-radius: 10;
+    -fx-padding: 8 10 8 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 18, 0, 0, 4);
+}
+
+.undo-bar .label {
+    -fx-text-fill: #0b2435;
+}
+
+.undo-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #1c4fc4;
+    -fx-font-weight: bold;
+}
+
+.undo-button:hover {
+    -fx-underline: true;
+}
+
+/* ----- Scrolling ----- */
+
+.scroll-pane, .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.scroll-bar, .scroll-bar .track, .scroll-bar .increment-button, .scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical {
+    -fx-pref-width: 10;
+}
+
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow {
+    -fx-shape: null;
+    -fx-padding: 0;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: -note-border;
+    -fx-background-radius: 5;
+    -fx-background-insets: 2;
+}
+
+/* ----- Cards ----- */
+
+.card {
+    -fx-background-color: -note-bg;
+    -fx-background-radius: 14;
+    -fx-border-color: -note-border;
+    -fx-border-radius: 14;
+    -fx-padding: 16 18 12 18;
+    -fx-pref-width: 282;
+    -fx-max-width: 282;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.30), 16, 0, 0, 5);
+}
+
+.card:hover {
+    -fx-border-color: -note-accent;
+}
+
+/* The only strong colour on a card: a short line above its name. */
+.card-accent {
+    -fx-background-color: -note-accent;
+    -fx-background-radius: 2;
+    -fx-min-height: 4;
+    -fx-max-height: 4;
+    -fx-max-width: 34;
+}
+
+.card-title {
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 18px;
+    -fx-text-fill: -note-text;
+}
+
+.card-text {
+    -fx-text-fill: -note-text;
+}
+
+.card-muted {
+    -fx-text-fill: -note-muted;
+}
+
+.card-badge {
+    -fx-text-fill: -note-muted;
+    -fx-font-size: 11px;
+    -fx-border-color: -note-border;
+    -fx-border-radius: 9;
+    -fx-padding: 1 8 1 8;
+}
+
+.card-drawing {
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+    -fx-border-color: -note-border;
+    -fx-border-radius: 6;
+}
+
+.progress-bar > .track {
+    -fx-background-color: -note-border;
+    -fx-background-radius: 3;
+    -fx-background-insets: 0;
+}
+
+.progress-bar > .bar {
+    -fx-background-color: -note-accent;
+    -fx-background-radius: 3;
+    -fx-background-insets: 0;
+    -fx-padding: 3;
+}
+
+/* ----- Tasks ----- */
+
+.task-row .check-box {
+    -fx-text-fill: -note-text;
+    -fx-label-padding: 0 0 0 9;
+}
+
+.task-row .check-box > .box {
+    -fx-background-color: transparent;
+    -fx-border-color: -note-muted;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 20;
+    -fx-background-radius: 20;
+    -fx-padding: 2;
+}
+
+.task-row .check-box:hover > .box, .task-row .check-box:focused > .box {
+    -fx-border-color: -note-accent;
+}
+
+.task-row .check-box:selected > .box {
+    -fx-background-color: -note-accent;
+    -fx-border-color: -note-accent;
+}
+
+.task-row .check-box:selected > .box > .mark {
+    -fx-background-color: -note-bg;
+}
+
+.check-box.done {
+    -fx-opacity: 0.6;
+}
+
+.check-box.done .text {
+    -fx-strikethrough: true;
+}
+
+.task-details {
+    -fx-padding: 1 0 2 27;
+}
+
+.due-pill {
+    -fx-text-fill: -note-muted;
+    -fx-font-size: 12px;
+}
+
+.due-pill.soon, .due-pill.important {
+    -fx-text-fill: -note-accent;
+}
+
+.due-pill.overdue {
+    -fx-text-fill: -warning;
+}
+
+.theme-cloud, .theme-shell {
+    -warning: #a8321f;
+}
+
+/* A task on the Today page. */
+.due-row {
+    -fx-background-color: -note-bg;
+    -fx-background-radius: 10;
+    -fx-border-color: -note-border;
+    -fx-border-radius: 10;
+    -fx-padding: 11 14 9 14;
+}
+
+.area-tag {
+    -fx-text-fill: -note-accent;
+    -fx-font-family: "Segoe UI Semibold";
+}
+
+.completed-header {
+    -fx-border-color: -note-border transparent transparent transparent;
+    -fx-padding: 6 0 0 0;
+}
+
+.edit-form {
+    -fx-background-color: -note-header;
+    -fx-background-radius: 10;
+    -fx-padding: 10;
+    -fx-font-size: 13px;
+}
+
+.row-button {
+    -fx-opacity: 0.45;
+}
+
+.task-row:hover .row-button, .row-button:focused {
+    -fx-opacity: 1;
+}
+
+/* ----- Progress ----- */
+
+.stats-view {
+    -fx-padding: 8 28 110 28;
+}
+
+.stats-view .label {
+    -fx-text-fill: -note-text;
+}
+
+.stat-tile, .badge {
+    -fx-background-color: -note-bg;
+    -fx-background-radius: 10;
+    -fx-border-color: -note-border;
+    -fx-border-radius: 10;
+    -fx-padding: 12 16 12 16;
+    -fx-min-width: 130;
+}
+
+.stats-view .stat-value {
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 22px;
+}
+
+.stats-view .stat-label, .stats-view .stats-comparison, .stats-view .badge-status {
+    -fx-text-fill: -note-muted;
+}
+
+.badge {
+    -fx-pref-width: 190;
+}
+
+.badge.unlocked {
+    -fx-border-color: -note-accent;
+}
+
+.badge.locked {
+    -fx-opacity: 0.6;
+}
+
+.badge-title {
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 14px;
+}
+
+.chart-plot-background, .chart-alternative-row-fill {
+    -fx-background-color: transparent;
+}
+
+.chart-vertical-grid-lines, .chart-alternative-column-fill {
+    -fx-stroke: transparent;
+}
+
+.chart-horizontal-grid-lines {
+    -fx-stroke: -note-border;
+    -fx-stroke-dash-array: null;
+}
+
+.axis {
+    -fx-tick-label-fill: -note-muted;
+}
+
+.chart-bar {
+    -fx-background-color: -note-accent;
+    -fx-background-radius: 4 4 0 0;
+}
+
+/* ===================================================================== */
+/*                       STICKER EDITOR AND WIDGETS                      */
+/* ===================================================================== */
+
+.sticker {
+    -fx-background-color: -note-bg;
+    -fx-border-color: -note-border;
+}
+
+.sticker-title {
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 14px;
+    -fx-text-fill: -note-text;
+}
+
+.sticker-small-text {
+    -fx-text-fill: -note-muted;
+}
+
+/* The header doubles as the window's drag handle, hence the "move" cursor. */
+.sticker-header {
+    -fx-background-color: -note-header;
+    -fx-padding: 6 6 6 8;
+    -fx-cursor: move;
+}
+
+/* The name looks like a title until you point at it. */
+.title-field {
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 15px;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 3 6 3 6;
+}
+
+.title-field:hover {
+    -fx-border-color: -note-border;
+}
+
+.sticker-body {
+    -fx-padding: 12;
+}
+
+.header-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -note-text;
+    -fx-padding: 5 7 5 7;
+    -fx-background-radius: 6;
+}
+
+.header-button > .label {
+    -fx-text-fill: -note-text;
+    -fx-padding: 0;
+}
+
+.header-button:hover, .header-button:showing {
+    -fx-background-color: -note-border;
+}
+
+.header-button > .arrow-button, .header-button > .arrow-button > .arrow {
+    -fx-padding: 0;
+}
+
+.header-button:selected {
+    -fx-background-color: -note-accent;
+}
+
+.header-button:selected .icon {
+    -fx-background-color: -note-bg;
+}
+
+.close-button:hover {
+    -fx-background-color: #b8402f;
+}
+
+.close-button:hover .icon {
+    -fx-background-color: white;
+}
+
+/* ----- Menus and the transparency slider ----- */
+
+.context-menu {
+    -fx-background-color: -note-header;
+    -fx-background-radius: 10;
+    -fx-background-insets: 0;
+    -fx-border-color: -note-border;
+    -fx-border-radius: 10;
+    -fx-padding: 6;
+}
+
+.menu-item {
+    -fx-background-radius: 6;
+    -fx-padding: 5 12 5 8;
+}
+
+.menu-item > .label {
+    -fx-text-fill: -note-text;
+}
+
+.menu-item:focused {
+    -fx-background-color: -note-border;
+}
+
+.volume-item, .volume-item:focused, .volume-item:hover {
+    -fx-background-color: transparent;
+}
+
+.volume-percent {
+    -fx-text-fill: -note-text;
+    -fx-min-width: 38px;
+    -fx-alignment: center-right;
+}
+
+.slider .track {
+    -fx-background-color: -note-border;
+    -fx-background-insets: 0;
+    -fx-background-radius: 3;
+    -fx-padding: 2.5;
+}
+
+.slider .thumb {
+    -fx-background-color: -note-text;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-padding: 7;
+}
+
+.tooltip {
+    -fx-background-color: #eaf2f5;
+    -fx-background-radius: 6;
+    -fx-text-fill: #0b2435;
+    -fx-font-size: 12px;
+}
+
+/* ----- Widgets and reminders: the window is transparent, so corners can be round ----- */
+
+.widget-root {
+    -fx-background-color: transparent;
+}
+
+.widget, .reminder {
+    -fx-background-color: -note-bg;
+    -fx-background-radius: 14;
+    -fx-border-color: -note-border;
+    -fx-border-radius: 14;
+}
+
+.widget:pinned {
+    -fx-border-color: -note-accent;
+}
+
+.widget .sticker-header {
+    -fx-background-color: transparent;
+    -fx-padding: 7 7 3 13;
+}
+
+.widget-body {
+    -fx-padding: 4 10 12 13;
+}
+
+.reminder {
+    -fx-padding: 16;
+    -fx-border-color: -note-accent;
+}
+
+.reminder-title {
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 16px;
+    -fx-text-fill: -note-text;
+}
+
+.resize-grip {
+    -fx-min-width: 14px;
+    -fx-min-height: 14px;
+    -fx-max-width: 14px;
+    -fx-max-height: 14px;
+    -fx-cursor: se-resize;
+}
+
+/* ----- Notes ----- */
+
+/* See-through text area, so it looks like writing straight on the sticker. */
+.note-area, .note-area:focused, .note-area .scroll-pane, .note-area .viewport, .note-area .content {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+/* ----- Sketches ----- */
+
+.tool-button, .sticker-body .button {
+    -fx-background-radius: 6;
+}
+
+.tool-button {
+    -fx-background-color: -note-header;
+    -fx-text-fill: -note-text;
+    -fx-padding: 4 10 4 10;
+}
+
+.tool-button:selected {
+    -fx-background-color: -note-accent;
+    -fx-text-fill: -note-bg;
+}
+
+/* Each swatch's colour is set in DrawingContent; this gives the round shape. */
+.pen-swatch {
+    -fx-min-width: 20px;
+    -fx-min-height: 20px;
+    -fx-pref-width: 20px;
+    -fx-pref-height: 20px;
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(255, 255, 255, 0.25);
+    -fx-border-radius: 10;
+}
+
+.pen-swatch:selected {
+    -fx-border-color: -note-text;
+    -fx-border-width: 2.5;
+}
+
+/* The canvas is transparent, so this white "paper" shows through in every theme. */
+.sketch-paper {
+    -fx-background-color: white;
+}
+
+/* ----- Icons: the shape is an SVG path, stretched to the size given here ----- */
+
+.icon {
+    -fx-background-color: -note-text;
+    -fx-min-width: 13px;
+    -fx-min-height: 13px;
+    -fx-max-width: 13px;
+    -fx-max-height: 13px;
+}
+
+.icon-drop {
+    -fx-shape: "M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z";
+    -fx-min-width: 10px;
+    -fx-max-width: 10px;
+}
+
+.icon-edit {
+    -fx-shape: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z";
+}
+
+.icon-trash {
+    -fx-shape: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z";
+    -fx-min-width: 11px;
+    -fx-max-width: 11px;
+}
+
+.icon-calendar {
+    -fx-shape: "M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z";
+}
+
+.icon-check {
+    -fx-shape: "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z";
+    -fx-min-height: 10px;
+    -fx-max-height: 10px;
+}
+
+.icon-note {
+    -fx-shape: "M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z";
+}
+
+.icon-brush {
+    -fx-shape: "M7 14c-1.66 0-3 1.34-3 3 0 1.31-1.16 2-2 2 .92 1.22 2.49 2 4 2 2.21 0 4-1.79 4-4 0-1.66-1.34-3-3-3zm13.71-9.37l-1.34-1.34c-.39-.39-1.02-.39-1.41 0L9 12.25 11.75 15l8.96-8.96c.39-.39.39-1.02 0-1.41z";
+}
+
+.icon-chart {
+    -fx-shape: "M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zM16.2 13H19v6h-2.8z";
+}
+
+.icon-plus {
+    -fx-shape: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z";
+    -fx-min-width: 11px;
+    -fx-min-height: 11px;
+    -fx-max-width: 11px;
+    -fx-max-height: 11px;
+}
+
+.icon-power {
+    -fx-shape: "M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z";
+}
+
+.icon-pin {
+    -fx-shape: "M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z";
+    -fx-min-width: 9px;
+    -fx-max-width: 9px;
+}
+
+.icon-widget {
+    -fx-shape: "M2 3h20v14H2z M4 5v10h16V5z M8 19h8v2H8z";
+}
+
+.icon-close {
+    -fx-shape: "M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z";
+    -fx-min-width: 9px;
+    -fx-min-height: 9px;
+    -fx-max-width: 9px;
+    -fx-max-height: 9px;
+}
+
+.icon-timer {
+    -fx-shape: "M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42C16.07 4.74 14.12 4 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z";
+    -fx-min-width: 12px;
+    -fx-max-width: 12px;
+}
+
+.icon-matrix {
+    -fx-shape: "M3 3h8v8H3z M13 3h8v8h-8z M3 13h8v8H3z M13 13h8v8h-8z";
+}
+
+.icon-settings {
+    -fx-shape: "M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z";
+}
+
+.icon-open-group {
+    -fx-shape: "M0 0h10L5 6z";
+    -fx-min-width: 8px;
+    -fx-max-width: 8px;
+    -fx-min-height: 5px;
+    -fx-max-height: 5px;
+}
+
+.icon-closed-group {
+    -fx-shape: "M0 0v10l6-5z";
+    -fx-min-width: 5px;
+    -fx-max-width: 5px;
+    -fx-min-height: 8px;
+    -fx-max-height: 8px;
+}
+
+/* ----- Task form, deadline and calendar ----- */
+
+.small-button {
+    -fx-padding: 6 10 6 10;
+}
+
+.repeat-menu > .label {
+    -fx-text-fill: -note-text;
+    -fx-padding: 0;
+}
+
+.repeat-menu > .arrow-button {
+    -fx-padding: 0 0 0 6;
+}
+
+.repeat-menu > .arrow-button > .arrow {
+    -fx-background-color: -note-muted;
+    -fx-padding: 2 3.5 2 3.5;
+}
+
+.mask-draft {
+    -fx-fill: -note-muted;
+    -fx-opacity: 0.75;
+}
+
+.calendar {
+    -fx-pref-width: 262;
+}
+
+.calendar-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-text-fill: -note-text;
+    -fx-padding: 5;
+}
+
+.calendar-button:hover {
+    -fx-background-color: -note-border;
+}
+
+.calendar-chip {
+    -fx-background-color: -glass;
+    -fx-font-size: 12px;
+    -fx-padding: 5 8 5 8;
+}
+
+.calendar-month {
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 14px;
+}
+
+.calendar-arrow {
+    -fx-font-size: 18px;
+    -fx-padding: 0 12 2 12;
+}
+
+.calendar-weekday {
+    -fx-text-fill: -note-muted;
+    -fx-font-size: 11px;
+    -fx-min-width: 35px;
+    -fx-alignment: center;
+}
+
+.calendar-day {
+    -fx-min-width: 35px;
+    -fx-min-height: 29px;
+}
+
+.calendar-month-choice {
+    -fx-min-width: 84px;
+    -fx-min-height: 46px;
+}
+
+.calendar-button.faded {
+    -fx-opacity: 0.45;
+}
+
+.calendar-button.today {
+    -fx-border-color: -note-accent;
+    -fx-border-radius: 8;
+}
+
+.calendar-button.chosen {
+    -fx-background-color: -note-accent;
+    -fx-text-fill: -note-bg;
+}
+
+.due-pill.urgent {
+    -fx-text-fill: -warning;
+}
+
+/* ----- Priorities ----- */
+
+.quarter {
+    -fx-background-color: -note-bg;
+    -fx-background-radius: 14;
+    -fx-border-color: -note-border;
+    -fx-border-radius: 14;
+    -fx-padding: 16;
+}
+
+.quarter:drop-target {
+    -fx-border-color: -note-accent;
+}
+
+.quarter .card-title {
+    -fx-font-size: 16px;
+    -fx-text-fill: -note-accent;
+}
+
+/* ----- Settings, confirmation, focus timer, notes ----- */
+
+.settings .check-box {
+    -fx-text-fill: -note-text;
+}
+
+.reminder .button.danger-button {
+    -fx-background-color: #b8402f;
+    -fx-text-fill: white;
+}
+
+.reminder .button.danger-button:hover {
+    -fx-background-color: #cc4c39;
+}
+
+.focus-timer {
+    -fx-padding: 0 10 4 13;
+}
+
+.focus-timer .label {
+    -fx-text-fill: -note-muted;
+}
+
+.focus-timer .focus-time {
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 18px;
+    -fx-text-fill: -note-accent;
+}
+
+.title-field.unnamed {
+    -fx-border-color: -note-border;
+}
+
+.note-area .scroll-pane {
+    -fx-hbar-policy: never;
+    -fx-vbar-policy: never;
+}
+
+.note-page {
+    -fx-cursor: text;
+}
+
+/* ===================================================================== */
+/*                              LIGHT MODE                               */
+/* ===================================================================== */
+
+/* Look.java puts "light" on a window's root. Only the variables change, plus the sky. */
+.board.light {
+    -note-bg: #ffffff;
+    -note-header: #eef5f9;
+    -note-border: #c3d8e3;
+    -note-text: #12303f;
+    -note-muted: #4d6b7b;
+    -note-accent: #1f6f9e;
+    -glass: rgba(31, 111, 158, 0.10);
+    -glass-strong: rgba(31, 111, 158, 0.18);
+    -warning: #b23a26;
+    -fx-base: #eef5f9;
+    -fx-accent: #1f6f9e;
+    -fx-focus-color: #1f6f9e;
+    -fx-control-inner-background: #ffffff;
+}
+
+.sticker.light, .widget-root.light {
+    -glass: rgba(31, 80, 110, 0.10);
+    -glass-strong: rgba(31, 80, 110, 0.18);
+    -warning: #b23a26;
+}
+
+.light .ocean {
+    -fx-background-color: linear-gradient(to bottom, #cfe3ee 0%, #e3eff5 50%, #bfdbe7 100%);
+}
+
+.light .sidebar {
+    -fx-background-color: rgba(255, 255, 255, 0.55);
+    -fx-border-color: transparent rgba(31, 111, 158, 0.15) transparent transparent;
+}
+
+.light .undo-bar {
+    -fx-background-color: #12303f;
+}
+
+.light .undo-bar .label {
+    -fx-text-fill: #eaf2f5;
+}
+
+.light .undo-button {
+    -fx-text-fill: #a7d4ff;
+}
+
+.light .card {
+    -fx-effect: dropshadow(gaussian, rgba(18, 48, 63, 0.14), 14, 0, 0, 4);
+}
+
+.light .theme-lagoon, .light.theme-lagoon {
+    -note-bg: #ebf2f6;
+    -note-header: #dbe8ef;
+    -note-border: #b7d1e0;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #1f6f9e;
+    -fx-base: #ebf2f6;
+    -fx-accent: #1f6f9e;
+    -fx-focus-color: #1f6f9e;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-coral, .light.theme-coral {
+    -note-bg: #f8efed;
+    -note-header: #f2e2df;
+    -note-border: #e6c5be;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #b04a34;
+    -fx-base: #f8efed;
+    -fx-accent: #b04a34;
+    -fx-focus-color: #b04a34;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-kelp, .light.theme-kelp {
+    -note-bg: #edf3ee;
+    -note-header: #dfeae1;
+    -note-border: #bed4c2;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #357a41;
+    -fx-base: #edf3ee;
+    -fx-accent: #357a41;
+    -fx-focus-color: #357a41;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-jellyfish, .light.theme-jellyfish {
+    -note-bg: #f2eff9;
+    -note-header: #e7e3f5;
+    -note-border: #cfc7eb;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #6a4fc0;
+    -fx-base: #f2eff9;
+    -fx-accent: #6a4fc0;
+    -fx-focus-color: #6a4fc0;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-starfish, .light.theme-starfish {
+    -note-bg: #f5f1e9;
+    -note-header: #ede6d9;
+    -note-border: #dacdb3;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #8c6210;
+    -fx-base: #f5f1e9;
+    -fx-accent: #8c6210;
+    -fx-focus-color: #8c6210;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-anemone, .light.theme-anemone {
+    -note-bg: #f8eef2;
+    -note-header: #f2e0e8;
+    -note-border: #e5c2d1;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #ad3f70;
+    -fx-base: #f8eef2;
+    -fx-accent: #ad3f70;
+    -fx-focus-color: #ad3f70;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-seafoam, .light.theme-seafoam {
+    -note-bg: #ebf3f2;
+    -note-header: #dbe9e7;
+    -note-border: #b7d4d0;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #1d786b;
+    -fx-base: #ebf3f2;
+    -fx-accent: #1d786b;
+    -fx-focus-color: #1d786b;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-moonlight, .light.theme-moonlight {
+    -note-bg: #eff1f3;
+    -note-header: #e2e7e9;
+    -note-border: #c5ced4;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #4b6678;
+    -fx-base: #eff1f3;
+    -fx-accent: #4b6678;
+    -fx-focus-color: #4b6678;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-urchin, .light.theme-urchin {
+    -note-bg: #efeffa;
+    -note-header: #e2e3f5;
+    -note-border: #c5c7eb;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #4a50c2;
+    -fx-base: #efeffa;
+    -fx-accent: #4a50c2;
+    -fx-focus-color: #4a50c2;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-storm, .light.theme-storm {
+    -note-bg: #eff1f2;
+    -note-header: #e2e6e9;
+    -note-border: #c5cdd3;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #4a6274;
+    -fx-base: #eff1f2;
+    -fx-accent: #4a6274;
+    -fx-focus-color: #4a6274;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-orca, .light.theme-orca {
+    -note-bg: #f6f6f6;
+    -note-header: #d9dadb;
+    -note-border: #b3b5b7;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #12181d;
+    -fx-base: #f6f6f6;
+    -fx-accent: #12181d;
+    -fx-focus-color: #12181d;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-abyss, .light.theme-abyss {
+    -note-bg: #eaeff2;
+    -note-header: #dae2e9;
+    -note-border: #b5c5d2;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #174a73;
+    -fx-base: #eaeff2;
+    -fx-accent: #174a73;
+    -fx-focus-color: #174a73;
+    -fx-control-inner-background: #ffffff;
+}
+
+
+/* ----- Colours added later (generated from one accent colour each) ----- */
+
+.theme-clownfish {
+    -note-bg: #212527;
+    -note-header: #2d2c2a;
+    -note-border: #594535;
+    -note-text: #eaf2f5;
+    -note-muted: #b3b0ac;
+    -note-accent: #ffa45c;
+    -fx-base: #34302c;
+    -fx-accent: #ffa45c;
+    -fx-focus-color: #ffa45c;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #13191d;
+}
+
+.theme-reef {
+    -note-bg: #21232f;
+    -note-header: #2d2936;
+    -note-border: #593e50;
+    -note-text: #eaf2f5;
+    -note-muted: #b3adb9;
+    -note-accent: #ff8fb1;
+    -fx-base: #342c3a;
+    -fx-accent: #ff8fb1;
+    -fx-focus-color: #ff8fb1;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #131822;
+}
+
+.theme-seaglass {
+    -note-bg: #172a31;
+    -note-header: #1d3439;
+    -note-border: #355856;
+    -note-text: #eaf2f5;
+    -note-muted: #a2b9bc;
+    -note-accent: #8fe0c4;
+    -fx-base: #213a3e;
+    -fx-accent: #8fe0c4;
+    -fx-focus-color: #8fe0c4;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #0e1c23;
+}
+
+.theme-turtle {
+    -note-bg: #1b2929;
+    -note-header: #23322c;
+    -note-border: #425439;
+    -note-text: #eaf2f5;
+    -note-muted: #a8b7ae;
+    -note-accent: #b8d46b;
+    -fx-base: #28382e;
+    -fx-accent: #b8d46b;
+    -fx-focus-color: #b8d46b;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #101c1e;
+}
+
+.theme-manta {
+    -note-bg: #192632;
+    -note-header: #202e3b;
+    -note-border: #3c4b5c;
+    -note-text: #eaf2f5;
+    -note-muted: #a5b3be;
+    -note-accent: #a3b8d6;
+    -fx-base: #253341;
+    -fx-accent: #a3b8d6;
+    -fx-focus-color: #a3b8d6;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #0f1a23;
+}
+
+.theme-nudibranch {
+    -note-bg: #1c2536;
+    -note-header: #262c41;
+    -note-border: #484669;
+    -note-text: #eaf2f5;
+    -note-muted: #aab0c4;
+    -note-accent: #c9a7ff;
+    -fx-base: #2b3048;
+    -fx-accent: #c9a7ff;
+    -fx-focus-color: #c9a7ff;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #111925;
+}
+
+.theme-lantern {
+    -note-bg: #1e2c2a;
+    -note-header: #29372e;
+    -note-border: #505e3e;
+    -note-text: #eaf2f5;
+    -note-muted: #aebcb0;
+    -note-accent: #e3f27a;
+    -fx-base: #303d31;
+    -fx-accent: #e3f27a;
+    -fx-focus-color: #e3f27a;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #121d1f;
+}
+
+.theme-squid {
+    -note-bg: #1f2333;
+    -note-header: #2b293d;
+    -note-border: #533e5f;
+    -note-text: #eaf2f5;
+    -note-muted: #b0adc0;
+    -note-accent: #ec8fe0;
+    -fx-base: #312c42;
+    -fx-accent: #ec8fe0;
+    -fx-focus-color: #ec8fe0;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #121824;
+}
+
+.theme-pearl {
+    -note-bg: #f3efe9;
+    -note-header: #faf7f2;
+    -note-border: #d9cfc2;
+    -note-text: #2d2620;
+    -note-muted: #6b6056;
+    -note-accent: #9a6b3f;
+    -warning: #a8321f;
+    -fx-base: #f3efe9;
+    -fx-accent: #9a6b3f;
+    -fx-focus-color: #9a6b3f;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #faf7f2;
+}
+
+.theme-sand {
+    -note-bg: #efe3c8;
+    -note-header: #f6edd9;
+    -note-border: #d6c39a;
+    -note-text: #2f2614;
+    -note-muted: #6b5d3e;
+    -note-accent: #a0742a;
+    -warning: #a8321f;
+    -fx-base: #efe3c8;
+    -fx-accent: #a0742a;
+    -fx-focus-color: #a0742a;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #f6edd9;
+}
+
+.light .theme-clownfish, .light.theme-clownfish {
+    -note-bg: #f8f0ea;
+    -note-header: #f3e5d9;
+    -note-border: #e7cab4;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #b45a14;
+    -fx-base: #f8f0ea;
+    -fx-accent: #b45a14;
+    -fx-focus-color: #b45a14;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-reef, .light.theme-reef {
+    -note-bg: #f8edf2;
+    -note-header: #f3dfe7;
+    -note-border: #e6c0cf;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #b23a6a;
+    -fx-base: #f8edf2;
+    -fx-accent: #b23a6a;
+    -fx-focus-color: #b23a6a;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-seaglass, .light.theme-seaglass {
+    -note-bg: #ebf3f1;
+    -note-header: #dbeae6;
+    -note-border: #b7d4cc;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #1f7a60;
+    -fx-base: #ebf3f1;
+    -fx-accent: #1f7a60;
+    -fx-focus-color: #1f7a60;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-turtle, .light.theme-turtle {
+    -note-bg: #f0f2ea;
+    -note-header: #e5e8d9;
+    -note-border: #cad1b4;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #5a6e14;
+    -fx-base: #f0f2ea;
+    -fx-accent: #5a6e14;
+    -fx-focus-color: #5a6e14;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-manta, .light.theme-manta {
+    -note-bg: #eef0f3;
+    -note-header: #e0e4e9;
+    -note-border: #c1cad4;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #3e5878;
+    -fx-base: #eef0f3;
+    -fx-accent: #3e5878;
+    -fx-focus-color: #3e5878;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-nudibranch, .light.theme-nudibranch {
+    -note-bg: #f2eef9;
+    -note-header: #e7e1f4;
+    -note-border: #cfc4e8;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #6a46b8;
+    -fx-base: #f2eef9;
+    -fx-accent: #6a46b8;
+    -fx-focus-color: #6a46b8;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-lantern, .light.theme-lantern {
+    -note-bg: #f2f3e9;
+    -note-header: #e7ead9;
+    -note-border: #d0d4b3;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #6b7a10;
+    -fx-base: #f2f3e9;
+    -fx-accent: #6b7a10;
+    -fx-focus-color: #6b7a10;
+    -fx-control-inner-background: #ffffff;
+}
+
+.light .theme-squid, .light.theme-squid {
+    -note-bg: #f6edf5;
+    -note-header: #efdfed;
+    -note-border: #dfc0db;
+    -note-text: #12303f;
+    -note-muted: #48626f;
+    -note-accent: #9a3a8e;
+    -fx-base: #f6edf5;
+    -fx-accent: #9a3a8e;
+    -fx-focus-color: #9a3a8e;
+    -fx-control-inner-background: #ffffff;
+}
+
+/* ----- Colour choice in the editor's colour menu ----- */
+
+.theme-choice {
+    -fx-background-color: -note-border, -note-bg, -note-accent;
+    -fx-background-insets: 0, 1, 6;
+    -fx-background-radius: 13, 12, 7;
+    -fx-min-width: 26px;
+    -fx-min-height: 26px;
+    -fx-max-width: 26px;
+    -fx-max-height: 26px;
+    -fx-padding: 0;
+}
+
+.theme-choice:hover {
+    -fx-background-insets: -2, 1, 5;
+}
+
+/* ----- Deadline: AM / PM ----- */
+
+.ampm-button {
+    -fx-min-width: 46px;
+    -fx-padding: 6 8 6 8;
+}
+
+/* ----- Notes ----- */
+
+.format-button {
+    -fx-min-width: 30px;
+    -fx-padding: 4 8 4 8;
+}
+
+.icon-picture {
+    -fx-shape: "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z";
+}
+
+.note-editor {
+    -fx-text-fill: -note-text;
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-content-padding: 2 2 8 2;
+    -fx-highlight-fill: -glass-strong;
+    -fx-highlight-text-fill: -note-text;
+}
+
+.note-editor:focused {
+    -fx-background-color: transparent;
+    -fx-highlight-fill: -glass-strong;
+    -fx-highlight-text-fill: -note-text;
+}
+
+.note-editor .text, .note-editor Text {
+    -fx-fill: -note-text;
+}
+
+.note-editor .caret {
+    -fx-stroke: -note-accent;
+}
+
+.note-editor .selection-highlight {
+    -fx-fill: -glass-strong;
+}
+
+.note-editor .scroll-bar {
+    -fx-opacity: 0.6;
+}
+
+.note-view {
+    -fx-content-padding: 0;
+}
+
+.picture-strip, .picture-strip > .viewport {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.picture-strip {
+    -fx-min-height: 100px;
+    -fx-pref-height: 100px;
+}
+
+.picture-thumb {
+    -fx-background-color: transparent;
+    -fx-border-color: -note-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 3;
+}
+
+.picture-thumb:hover {
+    -fx-border-color: -note-accent;
+}
+
+.picture-window {
+    -fx-background-color: -note-bg;
+    -fx-padding: 16;
+}
+
+/* ----- Sketches ----- */
+
+.color-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.color-panel {
+    -fx-padding: 6;
+}
+
+.color-panel .text-field {
+    -fx-font-family: "Consolas";
+}
+
+.stamp-button {
+    -fx-background-color: #f4f8fa;
+    -fx-background-radius: 8;
+    -fx-min-width: 84px;
+    -fx-min-height: 56px;
+    -fx-padding: 4;
+}
+
+.stamp-button:hover {
+    -fx-background-color: #dcecf5;
+}
+
+.placer {
+    -fx-border-color: #1f6f9e;
+    -fx-border-style: segments(6, 4);
+    -fx-border-width: 1.5;
+}
+
+.placer-handle {
+    -fx-background-color: white, #1f6f9e;
+    -fx-background-insets: 0, 3;
+    -fx-background-radius: 8, 5;
+    -fx-border-color: #1f6f9e;
+    -fx-border-radius: 8;
+    -fx-min-width: 16px;
+    -fx-min-height: 16px;
+    -fx-max-width: 16px;
+    -fx-max-height: 16px;
+}
+
+.placer-bar {
+    -fx-background-color: rgba(255, 255, 255, 0.92);
+    -fx-background-radius: 10;
+    -fx-padding: 5;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 8, 0, 0, 2);
+}
+
+.placer-bar .tool-button {
+    -fx-background-color: #e3eef4;
+    -fx-text-fill: #12303f;
+}
+
+/* ----- Later additions: widget desktop button, resize corner, note format toggle, undo ----- */
+
+/* In a widget the desktop button shows it is on: pressing it takes the widget away. */
+.header-button.desktop-on .icon {
+    -fx-background-color: -note-accent;
+}
+
+/* A soft triangle in the corner shows the window can be made bigger. */
+.resize-grip {
+    -fx-background-color: rgba(140, 170, 190, 0.45);
+    -fx-shape: "M10 0 L10 10 L0 10 Z";
+    -fx-min-width: 10px;
+    -fx-min-height: 10px;
+    -fx-max-width: 10px;
+    -fx-max-height: 10px;
+    -fx-translate-x: -3;
+    -fx-translate-y: -3;
+}
+
+.format-toggle {
+    -fx-padding: 3 10 3 10;
+}
+
+.undo-button {
+    -fx-font-size: 15px;
+    -fx-padding: 1 8 1 8;
+}
+
+.calendar-times .calendar-chip {
+    -fx-min-width: 40px;
+}
+
+.icon-undo {
+    -fx-shape: "M12.5 8c-2.65 0-5.05 1-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z";
+}
+
+.icon-redo {
+    -fx-shape: "M18.4 10.6C16.55 9 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z";
+}
+
+/* A note written in right on the desktop (widget or pinned): a little tighter. */
+.compact-note {
+    -fx-spacing: 4;
+    -fx-padding: 0 4 2 4;
+}
+
+.compact-note .picture-strip {
+    -fx-min-height: 64px;
+    -fx-pref-height: 64px;
+}
+
+/* The round knob above a picture being placed in a sketch: drag it to turn the picture. */
+.placer-knob {
+    -fx-background-color: white, #1f6f9e;
+    -fx-background-insets: 0, 4;
+    -fx-background-radius: 9, 5;
+    -fx-border-color: #1f6f9e;
+    -fx-border-radius: 9;
+    -fx-min-width: 16px;
+    -fx-min-height: 16px;
+    -fx-max-width: 16px;
+    -fx-max-height: 16px;
+}
+
+.placer-stem {
+    -fx-stroke: #1f6f9e;
+    -fx-stroke-width: 1.5;
+}
+
+/* A picture standing between the lines of a note. */
+.note-picture-line {
+    -fx-padding: 4 0 4 0;
+}
+
+.note-picture {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-border-color: transparent;
+    -fx-border-radius: 8;
+    -fx-border-width: 2;
+    -fx-padding: 2;
+}
+
+.note-picture:hover {
+    -fx-border-color: rgba(120, 190, 230, 0.7);
+}
+
+.note-picture-missing {
+    -fx-text-fill: rgba(150, 170, 190, 0.8);
+    -fx-font-style: italic;
+}
+
+.size-button,
+.size-menu {
+    -fx-min-width: 30px;
+}

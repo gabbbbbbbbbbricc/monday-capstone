@@ -1,0 +1,14 @@
+# build output
+target/
+dist/
+# editor settings
+.idea/
+*.iml
+.vscode/
+# user data never goes into the repository
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.backup
+monday.properties
