@@ -4,6 +4,7 @@ import kg.ecla.monday.model.Repeat;
 import kg.ecla.monday.model.TaskItem;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextField;
@@ -30,16 +31,14 @@ class TaskForm extends VBox {
     private final ToggleButton important = new ToggleButton("Important");
     private final ToggleButton urgent = new ToggleButton("Urgent");
     private final MenuButton repeatMenu = new MenuButton();
+    /** What is wrong with the input; hidden while everything is fine. */
+    private final Label problem = new Label();
     private Repeat repeat = Repeat.NONE;
 
     /** An empty form that stays open, so several tasks can be added one after another. */
     static TaskForm forNewTask(java.util.function.Consumer<TaskItem> onAdd) {
         TaskForm form = new TaskForm();
         form.setUpButtons("Add", null, () -> {
-            if (form.textField.getText().isBlank()) {
-                form.textField.requestFocus();
-                return;
-            }
             TaskItem task = new TaskItem("");
             if (form.writeTo(task)) {
                 form.clear();
@@ -86,6 +85,27 @@ class TaskForm extends VBox {
             repeatMenu.getItems().add(item);
         }
         setRepeat(Repeat.NONE);
+        problem.getStyleClass().add("form-problem");
+        problem.setWrapText(true);
+        showProblem("");
+        textField.textProperty().addListener((obs, old, text) -> showProblem(""));
+    }
+
+    /** Puts the cursor into the first field. */
+    void start() {
+        textField.requestFocus();
+        textField.end();
+    }
+
+    /** Runs when the message appears or goes away, so a window around the form can fit its size. */
+    void onHeightChange(Runnable action) {
+        problem.visibleProperty().addListener((obs, was, shown) -> action.run());
+    }
+
+    private void showProblem(String text) {
+        problem.setText(text);
+        problem.setManaged(!text.isEmpty());
+        problem.setVisible(!text.isEmpty());
     }
 
     private void setUpButtons(String submitText, Runnable onCancel, Runnable submitAction) {
@@ -99,7 +119,7 @@ class TaskForm extends VBox {
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox flags = new HBox(5, important, urgent, repeatMenu, spacer);
         flags.setAlignment(Pos.CENTER_LEFT);
-        getChildren().addAll(textField, deadline, flags);
+        getChildren().addAll(textField, deadline, problem, flags);
         if (onCancel == null) {
             flags.getChildren().add(submit);
             return;
@@ -117,17 +137,23 @@ class TaskForm extends VBox {
         repeatMenu.setText(repeat.getTitle());
     }
 
+    /** Puts the input into the task, or says what is wrong with it and returns false. */
     private boolean writeTo(TaskItem task) {
-        if (!deadline.check()) {
+        if (textField.getText().isBlank()) {
+            showProblem("Write what needs doing first.");
+            textField.requestFocus();
             return false;
         }
+        if (!deadline.check()) {
+            showProblem("This deadline doesn't exist. Check the date and the time.");
+            return false;
+        }
+        showProblem("");
         LocalDateTime dueAt = deadline.get();
         if (dueAt == null && repeat != Repeat.NONE) {
             dueAt = LocalDate.now().atTime(Deadlines.END_OF_DAY); // repeating has to start somewhere
         }
-        if (!textField.getText().isBlank()) {
-            task.setText(textField.getText().strip());
-        }
+        task.setText(textField.getText().strip());
         task.setDueAt(dueAt);
         task.setImportant(important.isSelected());
         task.setUrgent(urgent.isSelected());
