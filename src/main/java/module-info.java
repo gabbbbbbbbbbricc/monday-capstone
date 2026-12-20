@@ -1,4 +1,4 @@
-module com.example.app {
+module kg.ecla.monday {
     // "transitive" also re-exports javafx.graphics (Stage, Scene, ...) to users of this module.
     requires transitive javafx.controls;
     requires javafx.fxml;
@@ -10,7 +10,7 @@ module com.example.app {
     requires java.net.http;
 
     // FXML needs reflective access to the @FXML fields and methods of the ui controllers.
-    opens com.example.app.ui to javafx.fxml;
+    opens kg.ecla.monday.ui to javafx.fxml;
     // JavaFX needs to reach MainApp to start the app.
-    exports com.example.app;
+    exports kg.ecla.monday;
 }
