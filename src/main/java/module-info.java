@@ -8,6 +8,9 @@ module kg.ecla.monday {
     requires java.desktop;
     // Also part of the JDK: downloads the college calendar.
     requires java.net.http;
+    // JDBC, and the SQLite driver behind it.
+    requires java.sql;
+    requires org.xerial.sqlitejdbc;
 
     // FXML needs reflective access to the @FXML fields and methods of the ui controllers.
     opens kg.ecla.monday.ui to javafx.fxml;
