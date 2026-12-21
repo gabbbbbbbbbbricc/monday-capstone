@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -187,6 +188,35 @@ public class AppData {
             }
         }
         return best;
+    }
+
+    /**
+     * Adds stickers, history and settings from elsewhere. A sticker that is here already (same id)
+     * is skipped, so bringing in the same data twice does not double it. Returns how many were added.
+     */
+    public int addFrom(List<Sticker> others, List<CompletionRecord> otherHistory, Set<String> otherDismissed,
+                       String otherCalendarUrl) {
+        Set<String> ids = new HashSet<>();
+        stickers.forEach(sticker -> ids.add(sticker.getId()));
+        int added = 0;
+        for (Sticker sticker : others) {
+            if (ids.add(sticker.getId())) {
+                sticker.setOpen(false);
+                stickers.add(sticker);
+                added++;
+            }
+        }
+        for (CompletionRecord record : otherHistory) {
+            if (!history.contains(record)) {
+                history.add(record);
+            }
+        }
+        dismissedIds.addAll(otherDismissed);
+        if (calendarUrl.isEmpty() && !otherCalendarUrl.isEmpty()) {
+            setCalendarUrl(otherCalendarUrl);
+        }
+        changed();
+        return added;
     }
 
     /** Renames a task sticker's list, and its history too unless another sticker shares the name. */

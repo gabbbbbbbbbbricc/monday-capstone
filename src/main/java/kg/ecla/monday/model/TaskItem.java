@@ -28,6 +28,18 @@ public class TaskItem {
         this(UUID.randomUUID().toString(), text, false, null);
     }
 
+    /** A done copy of the task, with the time it was finished (for tasks read from elsewhere). */
+    public static TaskItem finished(TaskItem task, LocalDateTime completedAt) {
+        TaskItem done = new TaskItem(task.id, task.text, true, completedAt);
+        done.important = task.important;
+        done.urgent = task.urgent;
+        done.repeat = task.repeat;
+        done.sourceId = task.sourceId;
+        done.dueAt = task.dueAt;
+        done.remindersShown = task.remindersShown;
+        return done;
+    }
+
     /** For a task that comes from the database. */
     public TaskItem(String id, String text, boolean done, LocalDateTime completedAt) {
         this.id = id;

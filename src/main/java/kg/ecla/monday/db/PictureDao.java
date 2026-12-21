@@ -67,6 +67,17 @@ class PictureDao implements PictureStore {
     }
 
     @Override
+    public void addAs(String name, Path file) throws IOException {
+        try (Connection connection = database.connect()) {
+            if (find(connection, name) == null) {
+                save(connection, name, Files.readAllBytes(file));
+            }
+        } catch (SQLException | GeneralSecurityException e) {
+            throw new IOException("Could not store the picture", e);
+        }
+    }
+
+    @Override
     public Image load(String name, double maxWidth, double maxHeight) {
         String key = name + " " + maxWidth + " " + maxHeight;
         Image image = loaded.get(key);
