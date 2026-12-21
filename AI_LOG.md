@@ -122,3 +122,11 @@ From then on there is a new entry for every working session.
   folder was checked to be unchanged. The AI's own test was wrong at first (it read the copy
   before the window toolkit was running, so 5 sketches were missing from its count); the import
   itself was right.
+
+- **Later the same day:** a Focus page with its own timer (the lengths are saved encrypted in the
+  settings table), Study and Home lists, an Area column in the task table (one more JOIN, with the
+  stickers table), stretching pictures in notes, the current text size shown on the Size button,
+  and a click on the transparency bar jumping right there. My idea; the AI wrote the code. Its own
+  test was wrong twice: it waited for the screen from inside the screen's own thread, so the test
+  froze, and it sent the mouse clicks with the wrong kind of coordinates, so the bar seemed to land
+  at 25% instead of 40%. The app was right both times; the tests were fixed.

@@ -23,6 +23,9 @@ Capstone project for Java Programming Language, EC LA, Fall 2026.
 | Task table (`TableView`) with filters, adding, editing and deleting | works |
 | Report by list: open, overdue and finished tasks | works |
 | Backup and restore (Settings, Backup) | works |
+| Focus page: a timer of its own, focus and break lengths chosen by the user | works |
+| Task lists in two areas, Study and Home, with an Area column in the task table | works |
+| Pictures in notes can be stretched in width and height by their corner | works |
 | Windows installer | planned |
 
 ## Technology
