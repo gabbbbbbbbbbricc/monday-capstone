@@ -11,7 +11,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -82,10 +81,8 @@ class TaskRow extends HBox {
     }
 
     /** Open tasks in the order to do them: nearest deadline first, then important ones, then the rest. */
+    /** Open tasks by nearest deadline (used where no order was chosen, like the matrix). */
     static List<TaskItem> openTasks(List<TaskItem> tasks) {
-        return tasks.stream().filter(task -> !task.isDone())
-                .sorted(Comparator.comparing(TaskItem::getDueAt, Comparator.nullsLast(Comparator.naturalOrder()))
-                        .thenComparing(task -> !task.isImportant()))
-                .toList();
+        return kg.ecla.monday.model.TaskSort.DEADLINE.openTasks(tasks);
     }
 }

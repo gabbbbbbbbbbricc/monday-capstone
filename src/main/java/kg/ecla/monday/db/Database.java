@@ -97,7 +97,7 @@ public final class Database {
                     position        INTEGER NOT NULL,
                     type            TEXT NOT NULL CHECK (type IN ('TASK', 'NOTE', 'DRAWING')),
                     theme           TEXT NOT NULL,
-                    study           INTEGER NOT NULL,
+                    area            TEXT NOT NULL CHECK (area IN ('MY', 'HOME', 'STUDY', 'MOODLE')),
                     opacity         REAL NOT NULL,
                     display_mode    TEXT NOT NULL,
                     is_open         INTEGER NOT NULL,
@@ -137,11 +137,32 @@ public final class Database {
                     completed_at  TEXT
                 )""");
         statement.execute("CREATE INDEX IF NOT EXISTS tasks_by_list ON tasks (list_id)");
+        moveStudyToArea(statement);
         statement.execute("""
                 CREATE TABLE IF NOT EXISTS pictures (
                     name    TEXT NOT NULL PRIMARY KEY,
                     user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
                     content BLOB NOT NULL -- encrypted
                 )""");
+    }
+
+    /**
+     * Databases (and backups) from before the four areas have a yes/no "study" column instead of
+     * "area". This turns it into "area": study lists become STUDY, the rest MY. Runs only once.
+     */
+    private static void moveStudyToArea(Statement statement) throws SQLException {
+        boolean hasStudy = false;
+        try (java.sql.ResultSet columns = statement.executeQuery("PRAGMA table_info(stickers)")) {
+            while (columns.next()) {
+                hasStudy |= columns.getString("name").equals("study");
+            }
+        }
+        if (!hasStudy) {
+            return;
+        }
+        statement.execute("ALTER TABLE stickers ADD COLUMN area TEXT NOT NULL DEFAULT 'MY'"
+                + " CHECK (area IN ('MY', 'HOME', 'STUDY', 'MOODLE'))");
+        statement.execute("UPDATE stickers SET area = CASE WHEN study = 1 THEN 'STUDY' ELSE 'MY' END");
+        statement.execute("ALTER TABLE stickers DROP COLUMN study");
     }
 }

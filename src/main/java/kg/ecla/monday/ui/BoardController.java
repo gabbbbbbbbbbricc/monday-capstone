@@ -1,5 +1,6 @@
 package kg.ecla.monday.ui;
 
+import kg.ecla.monday.model.ListArea;
 import kg.ecla.monday.model.AppData;
 import kg.ecla.monday.model.Sticker;
 import kg.ecla.monday.model.StickerType;
@@ -53,7 +54,6 @@ public class BoardController {
     private enum Page { TODAY, MATRIX, TASKS, TABLE, FOCUS, NOTES, SKETCHES, PROGRESS, SETTINGS }
 
     /** Which tasks Today and All tasks show: everything, only college or only the rest. */
-    private enum Scope { ALL, STUDY, HOME }
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.ENGLISH);
 
@@ -94,10 +94,10 @@ public class BoardController {
     /** The area chosen in the sidebar, or null. */
     private String area;
     /** The sidebar groups that are unfolded. */
-    private final Set<String> openGroups = new HashSet<>(Set.of(STUDY, HOME));
-    private static final String STUDY = "Study";
-    private static final String HOME = "Home";
-    private Scope scope = Scope.ALL;
+    private final Set<String> openGroups = new HashSet<>(
+            java.util.Arrays.stream(ListArea.values()).map(ListArea::label).toList());
+    /** The area tab chosen above the task pages; null for All. */
+    private ListArea scope;
     private SettingsView settingsView;
     private TaskTableView tableView;
     private FocusView focusView;
@@ -160,14 +160,21 @@ public class BoardController {
     // Actions
     // ---------------------------------------------------------------------
 
-    /** Asks: a list for study, or one for home? */
+    /** Asks which area the new list is for. Moodle lists come from the college calendar. */
     @FXML
     private void onNewTask() {
-        MenuItem study = new MenuItem("Study list");
-        study.setOnAction(event -> windows.createSticker(StickerType.TASK, null, true));
-        MenuItem home = new MenuItem("Home list");
-        home.setOnAction(event -> windows.createSticker(StickerType.TASK, null, false));
-        new ContextMenu(study, home).show(newAreaButton, javafx.geometry.Side.BOTTOM, 0, 4);
+        ContextMenu menu = new ContextMenu();
+        for (ListArea each : ListArea.values()) {
+            MenuItem item = new MenuItem(each.label() + " list");
+            item.setOnAction(event -> windows.createSticker(StickerType.TASK, null, each));
+            menu.getItems().add(item);
+        }
+        menu.show(newAreaButton, javafx.geometry.Side.BOTTOM, 0, 4);
+    }
+
+    /** The order of tasks chosen in the list windows; the board's cards use it too. */
+    kg.ecla.monday.model.TaskSort taskSort() {
+        return data.getTaskSort();
     }
 
     /** At logout: the Focus page's timer must not keep counting. */
@@ -367,16 +374,19 @@ public class BoardController {
     }
 
     private boolean inScope(Sticker sticker) {
-        return scope == Scope.ALL || sticker.getType() != StickerType.TASK || sticker.isStudy() == (scope == Scope.STUDY);
+        return scope == null || sticker.getType() != StickerType.TASK || sticker.getArea() == scope;
     }
 
-    /** All / Study / Home above the page. */
+    /** Tabs above the page: All / My / Home / Study / Moodle. */
     private void addScopeSwitch() {
         ToggleGroup group = new ToggleGroup();
         HBox buttons = new HBox(6);
         buttons.getStyleClass().add("scope-switch");
-        for (Scope each : Scope.values()) {
-            String name = each.name().charAt(0) + each.name().substring(1).toLowerCase();
+        List<ListArea> tabs = new ArrayList<>();
+        tabs.add(null); // All
+        tabs.addAll(List.of(ListArea.values()));
+        for (ListArea each : tabs) {
+            String name = each == null ? "All" : each.label();
             ToggleButton button = new ToggleButton(name);
             button.setId("scope" + name);
             button.getStyleClass().add("soft-button");
@@ -421,9 +431,11 @@ public class BoardController {
         }
         areaBox.getChildren().clear();
 
-        // Task lists in two groups: college ("Study") and everything else ("Home").
-        List<Node> study = new ArrayList<>();
-        List<Node> life = new ArrayList<>();
+        // Task lists in four groups: My, Home, Study and Moodle.
+        java.util.Map<ListArea, List<Node>> groups = new java.util.EnumMap<>(ListArea.class);
+        for (ListArea each : ListArea.values()) {
+            groups.put(each, new ArrayList<>());
+        }
         for (String name : data.allListNames()) {
             List<Sticker> stickers = ofType(StickerType.TASK).stream()
                     .filter(s -> s.findList(name) != null).toList();
@@ -434,17 +446,22 @@ public class BoardController {
                 searchField.clear();
                 refresh();
             });
-            boolean isStudy = stickers.get(0).isStudy();
-            MenuItem move = new MenuItem(isStudy ? "Move to Home" : "Move to Study");
-            move.setOnAction(event -> {
-                stickers.forEach(sticker -> sticker.setStudy(!isStudy));
-                data.changed();
-            });
-            button.setContextMenu(new ContextMenu(move));
-            (isStudy ? study : life).add(button);
+            ListArea now = stickers.get(0).getArea();
+            ContextMenu moveMenu = new ContextMenu();
+            for (ListArea other : ListArea.values()) {
+                if (other != now) {
+                    MenuItem move = new MenuItem("Move to " + other.label());
+                    move.setOnAction(event -> {
+                        stickers.forEach(sticker -> sticker.setArea(other));
+                        data.changed();
+                    });
+                    moveMenu.getItems().add(move);
+                }
+            }
+            button.setContextMenu(moveMenu);
+            groups.get(now).add(button);
         }
-        addGroup(STUDY, study);
-        addGroup(HOME, life);
+        groups.forEach((each, items) -> addGroup(each.label(), items));
         addGroup("Notes", stickerItems(StickerType.NOTE));
         addGroup("Sketches", stickerItems(StickerType.DRAWING));
     }

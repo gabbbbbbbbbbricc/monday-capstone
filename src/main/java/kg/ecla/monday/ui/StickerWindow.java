@@ -114,8 +114,8 @@ public class StickerWindow {
         });
     }
 
-    boolean isStudy() {
-        return sticker.isStudy();
+    kg.ecla.monday.model.ListArea area() {
+        return sticker.getArea();
     }
 
     public void show() {

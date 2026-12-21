@@ -44,6 +44,16 @@ public class AppData {
     public static final int MAX_FOCUS_MINUTES = 180;
     public static final int MAX_REST_MINUTES = 60;
     private int focusMinutes = 25;
+    private TaskSort taskSort = TaskSort.DEADLINE;
+
+    public TaskSort getTaskSort() {
+        return taskSort;
+    }
+
+    public void setTaskSort(TaskSort taskSort) {
+        this.taskSort = taskSort == null ? TaskSort.DEADLINE : taskSort;
+        markUnsaved();
+    }
     /** Pictures in notes that were stretched by hand: name -> {width, height} in pixels. */
     private final java.util.Map<String, double[]> pictureSizes = new java.util.HashMap<>();
 
@@ -228,13 +238,13 @@ public class AppData {
 
     /** Creates, adds and returns a new empty sticker. */
     public Sticker createSticker(StickerType type) {
-        return createSticker(type, false);
+        return createSticker(type, ListArea.MY);
     }
 
-    /** @param study for a task list: true for Study, false for Home */
-    public Sticker createSticker(StickerType type, boolean study) {
+    /** @param area for a task list: My, Home, Study or Moodle */
+    public Sticker createSticker(StickerType type, ListArea area) {
         Sticker sticker = new Sticker(newId(), type);
-        sticker.setStudy(study);
+        sticker.setArea(area);
         if (type == StickerType.TASK) {
             sticker.addList(DEFAULT_LIST);
             sticker.setTheme(nextTaskTheme());

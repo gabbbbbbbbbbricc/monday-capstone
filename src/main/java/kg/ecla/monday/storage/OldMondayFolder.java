@@ -100,7 +100,8 @@ public final class OldMondayFolder {
         sticker.setTextSize(TextSize.fromName(file.getProperty(key + "textSize")));
         sticker.setFontFamily(file.getProperty(key + "font", Sticker.DEFAULT_FONT));
         sticker.setCustomTitle(file.getProperty(key + "title", ""));
-        sticker.setStudy(Boolean.parseBoolean(file.getProperty(key + "study")));
+        sticker.setArea(Boolean.parseBoolean(file.getProperty(key + "study"))
+                ? kg.ecla.monday.model.ListArea.STUDY : kg.ecla.monday.model.ListArea.MY);
         sticker.setNoteText(file.getProperty(key + "note", ""));
         sticker.setNoteRich(file.getProperty(key + "rich", ""));
         for (String picture : file.getProperty(key + "pictures", "").split("\\|")) {

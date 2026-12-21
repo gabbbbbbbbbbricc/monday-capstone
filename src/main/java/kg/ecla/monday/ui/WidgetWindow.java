@@ -205,7 +205,7 @@ public class WidgetWindow {
     void refreshTasks() {
         TaskList list = sticker.getSelectedList();
         taskRows.getChildren().clear();
-        for (TaskItem task : TaskRow.openTasks(list.getTasks())) {
+        for (TaskItem task : data.getTaskSort().openTasks(list.getTasks())) {
             taskRows.getChildren().add(taskRow(list, task));
         }
         for (TaskItem task : list.getTasks()) {

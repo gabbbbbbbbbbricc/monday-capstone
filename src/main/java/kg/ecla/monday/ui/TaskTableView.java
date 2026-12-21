@@ -48,8 +48,7 @@ class TaskTableView extends VBox {
     private static final String ALL_LISTS = "All lists";
     private static final double ROW_HEIGHT = 36;
 
-    private enum Status { ALL("All tasks"), OPEN("Open"), OVERDUE("Overdue"), DONE("Done"),
-        STUDY("Study only"), HOME("Home only");
+    private enum Status { ALL("All tasks"), OPEN("Open"), OVERDUE("Overdue"), DONE("Done");
         private final String title;
 
         Status(String title) {
@@ -74,6 +73,11 @@ class TaskTableView extends VBox {
 
     private final TextField titleFilter = new TextField();
     private final ComboBox<String> listFilter = new ComboBox<>();
+    private static final String ALL_AREAS = "All areas";
+    /** My, Home, Study or Moodle: so personal, household, college and Moodle tasks never get mixed up. */
+    private final ComboBox<String> areaFilter = new ComboBox<>(FXCollections.observableArrayList(
+            java.util.stream.Stream.concat(java.util.stream.Stream.of(ALL_AREAS),
+                    java.util.Arrays.stream(kg.ecla.monday.model.ListArea.values()).map(kg.ecla.monday.model.ListArea::label)).toList()));
     private final ComboBox<Status> statusFilter = new ComboBox<>(FXCollections.observableArrayList(Status.values()));
     private final Label count = new Label();
 
@@ -126,6 +130,9 @@ class TaskTableView extends VBox {
         listFilter.setId("listFilter");
         listFilter.setValue(ALL_LISTS);
         listFilter.valueProperty().addListener((obs, old, value) -> applyFilter());
+        areaFilter.setId("areaFilter");
+        areaFilter.setValue(ALL_AREAS);
+        areaFilter.valueProperty().addListener((obs, old, value) -> applyFilter());
         statusFilter.setId("statusFilter");
         statusFilter.setValue(Status.ALL);
         statusFilter.valueProperty().addListener((obs, old, value) -> applyFilter());
@@ -133,13 +140,14 @@ class TaskTableView extends VBox {
             titleFilter.clear();
             listFilter.setValue(ALL_LISTS);
             statusFilter.setValue(Status.ALL);
+            areaFilter.setValue(ALL_AREAS);
         });
         count.getStyleClass().add("page-subtitle");
-        for (Region fixed : List.of(listFilter, statusFilter, count)) {
+        for (Region fixed : List.of(areaFilter, listFilter, statusFilter, count)) {
             fixed.setMinWidth(Region.USE_PREF_SIZE);
         }
         titleFilter.setMinWidth(90);
-        HBox row = new HBox(8, titleFilter, listFilter, statusFilter, clear, spacer(), count);
+        HBox row = new HBox(8, titleFilter, areaFilter, listFilter, statusFilter, clear, spacer(), count);
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
     }
@@ -149,6 +157,7 @@ class TaskTableView extends VBox {
         String text = titleFilter.getText().strip().toLowerCase(Locale.ROOT);
         String list = listFilter.getValue();
         Status status = statusFilter.getValue();
+        String area = areaFilter.getValue();
         LocalDateTime now = LocalDateTime.now();
         shown.setPredicate(record -> record.title().toLowerCase(Locale.ROOT).contains(text)
                 && (list == null || list.equals(ALL_LISTS) || list.equals(record.listName()))
@@ -157,9 +166,8 @@ class TaskTableView extends VBox {
                     case OPEN -> !record.done();
                     case OVERDUE -> record.isOverdue(now);
                     case DONE -> record.done();
-                    case STUDY -> record.study();
-                    case HOME -> !record.study();
-                });
+                }
+                && (area == null || area.equals(ALL_AREAS) || area.equals(record.area().label())));
         count.setText(shown.size() + " of " + records.size());
         table.setPlaceholder(placeholder(records.isEmpty() ? "No tasks yet. Add the first one below."
                 : "No task fits these filters."));
@@ -193,7 +201,7 @@ class TaskTableView extends VBox {
         table.setId("taskTable");
         table.getColumns().setAll(List.of(done, column("Task", 260, TaskRecord::title),
                 column("List", 120, TaskRecord::listName),
-                column("Area", 80, record -> record.study() ? "Study" : "Home"), due,
+                column("Area", 80, record -> record.area().label()), due,
                 column("Priority", 130, TaskTableView::priority), column("Status", 90, TaskTableView::status)));
         List<Integer> narrowest = List.of(64, 120, 80, 70, 130, 90, 86);
         for (int i = 0; i < narrowest.size(); i++) {

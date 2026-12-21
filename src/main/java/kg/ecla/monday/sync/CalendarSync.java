@@ -192,7 +192,7 @@ public final class CalendarSync {
         }
         Sticker sticker = data.createSticker(StickerType.TASK);
         data.renameTaskSticker(sticker, course);
-        sticker.setStudy(true); // courses go to the "Study" group
+        sticker.setArea(kg.ecla.monday.model.ListArea.MOODLE); // courses go to the "Moodle" group
         return sticker.getSelectedList();
     }
 }

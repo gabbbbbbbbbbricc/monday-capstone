@@ -307,12 +307,12 @@ public class WindowManager {
 
     /** Creates a new sticker and opens it (next to "near", or in the corner if near is null). */
     public void createSticker(StickerType type, StickerWindow near) {
-        createSticker(type, near, near != null && near.isStudy());
+        createSticker(type, near, near == null ? kg.ecla.monday.model.ListArea.MY : near.area());
     }
 
-    /** @param study for a task list: true for Study, false for Home */
-    public void createSticker(StickerType type, StickerWindow near, boolean study) {
-        Sticker sticker = data.createSticker(type, study);
+    /** @param area for a task list: My, Home, Study or Moodle */
+    public void createSticker(StickerType type, StickerWindow near, kg.ecla.monday.model.ListArea area) {
+        Sticker sticker = data.createSticker(type, area);
         openEditor(sticker, near);
         editors.get(sticker).startNaming();
     }

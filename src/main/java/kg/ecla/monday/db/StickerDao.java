@@ -1,5 +1,6 @@
 package kg.ecla.monday.db;
 
+import kg.ecla.monday.model.ListArea;
 import kg.ecla.monday.model.DisplayMode;
 import kg.ecla.monday.model.Sticker;
 import kg.ecla.monday.model.StickerType;
@@ -54,7 +55,7 @@ class StickerDao {
     private Sticker read(ResultSet row) throws SQLException, GeneralSecurityException {
         Sticker sticker = new Sticker(row.getString("id"), StickerType.valueOf(row.getString("type")));
         sticker.setTheme(row.getString("theme"));
-        sticker.setStudy(row.getBoolean("study"));
+        sticker.setArea(ListArea.of(row.getString("area")));
         sticker.setOpacity(row.getDouble("opacity"));
         sticker.setDisplayMode(DisplayMode.fromName(row.getString("display_mode"), DisplayMode.NORMAL));
         sticker.setOpen(row.getBoolean("is_open") && sticker.getDisplayMode() == DisplayMode.NORMAL);
@@ -144,12 +145,12 @@ class StickerDao {
     private void save(Connection connection, long userId, int position, Sticker sticker)
             throws SQLException, GeneralSecurityException {
         String sql = """
-                INSERT INTO stickers (id, user_id, position, type, theme, study, opacity, display_mode, is_open,
+                INSERT INTO stickers (id, user_id, position, type, theme, area, opacity, display_mode, is_open,
                     window_x, window_y, window_width, window_height, widget_width, widget_height,
                     text_size, font, title, note_text, note_rich, pictures, pinned_pictures)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE SET
-                    position = excluded.position, theme = excluded.theme, study = excluded.study,
+                    position = excluded.position, theme = excluded.theme, area = excluded.area,
                     opacity = excluded.opacity, display_mode = excluded.display_mode, is_open = excluded.is_open,
                     window_x = excluded.window_x, window_y = excluded.window_y,
                     window_width = excluded.window_width, window_height = excluded.window_height,
@@ -163,7 +164,7 @@ class StickerDao {
             write.setInt(3, position);
             write.setString(4, sticker.getType().name());
             write.setString(5, sticker.getTheme());
-            write.setBoolean(6, sticker.isStudy());
+            write.setString(6, sticker.getArea().name());
             write.setDouble(7, sticker.getOpacity());
             write.setString(8, sticker.getDisplayMode().name());
             write.setBoolean(9, sticker.isOpen());

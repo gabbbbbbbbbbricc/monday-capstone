@@ -134,6 +134,7 @@ public class AppStore {
         values.put("calendarUrl", data.getCalendarUrl());
         values.put("focusMinutes", String.valueOf(data.getFocusMinutes()));
         values.put("pictureSizes", data.pictureSizesText());
+        values.put("taskSort", data.getTaskSort().name());
         values.put("restMinutes", String.valueOf(data.getRestMinutes()));
         values.put("dismissedIds", String.join("\n", data.getDismissedIds()));
         return values;
@@ -149,6 +150,7 @@ public class AppStore {
         data.setCalendarUrl(values.getOrDefault("calendarUrl", ""));
         data.setFocusMinutes(number(values.get("focusMinutes"), 25));
         data.readPictureSizes(values.getOrDefault("pictureSizes", ""));
+        data.setTaskSort(kg.ecla.monday.model.TaskSort.of(values.get("taskSort")));
         data.setRestMinutes(number(values.get("restMinutes"), 5));
         values.getOrDefault("dismissedIds", "").lines().forEach(data.getDismissedIds()::add);
     }

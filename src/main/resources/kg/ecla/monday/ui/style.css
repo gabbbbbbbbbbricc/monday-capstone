@@ -2108,3 +2108,8 @@
     -fx-text-fill: -note-accent;
     -fx-border-color: -note-accent;
 }
+
+/* The order of the tasks, next to the progress of a list. */
+.sort-menu {
+    -fx-font-size: 11px;
+}

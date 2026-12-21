@@ -57,8 +57,8 @@ public class Sticker {
     private double windowWidth = DEFAULT_WINDOW_WIDTH;
     private double windowHeight = DEFAULT_WINDOW_HEIGHT;
     private boolean open = false;  // true while its full editor window is open (NORMAL mode only)
-    /** Task lists for college (from Moodle, or moved there) are "Study"; the rest are "Home". */
-    private boolean study = false;
+    /** Which area a task list is in: My, Home, Study or Moodle. */
+    private ListArea area = ListArea.MY;
 
     // --- Content ---
     private TextSize textSize = TextSize.MEDIUM;
@@ -161,12 +161,12 @@ public class Sticker {
         this.windowHeight = Math.max(MIN_WINDOW_HEIGHT, height);
     }
 
-    public boolean isStudy() {
-        return study;
+    public ListArea getArea() {
+        return area;
     }
 
-    public void setStudy(boolean study) {
-        this.study = study;
+    public void setArea(ListArea area) {
+        this.area = area == null ? ListArea.MY : area;
     }
 
     public boolean isOpen() {

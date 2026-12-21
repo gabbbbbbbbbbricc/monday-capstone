@@ -125,7 +125,7 @@ class StickerCard extends VBox {
 
         VBox box = new VBox(8, progress);
         box.setStyle("-fx-font-family: \"" + sticker.getFontFamily() + "\";");
-        List<TaskItem> open = TaskRow.openTasks(list.getTasks());
+        List<TaskItem> open = board.taskSort().openTasks(list.getTasks());
         for (TaskItem task : open.subList(0, Math.min(MAX_PREVIEW_TASKS, open.size()))) {
             box.getChildren().add(new TaskRow(task, ticked -> board.tickTask(sticker, list, task, ticked)));
         }

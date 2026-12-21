@@ -4,6 +4,11 @@ import kg.ecla.monday.model.AppData;
 import kg.ecla.monday.model.Sticker;
 import kg.ecla.monday.model.TaskItem;
 import kg.ecla.monday.model.TaskList;
+import kg.ecla.monday.model.TaskSort;
+import javafx.scene.control.MenuButton;
+import javafx.scene.control.RadioMenuItem;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Tooltip;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -44,7 +49,7 @@ public class TaskContent extends StickerContent {
 
         progressBar.setMaxWidth(Double.MAX_VALUE);
         progressLabel.getStyleClass().add("card-muted");
-        HBox progressRow = new HBox(10, progressBar, progressLabel);
+        HBox progressRow = new HBox(10, progressBar, progressLabel, sortMenu());
         progressRow.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(progressBar, Priority.ALWAYS);
 
@@ -65,6 +70,30 @@ public class TaskContent extends StickerContent {
         render();
     }
 
+    /** "Sort" with a tick at the chosen order: nearest deadline, newest first or urgent first. */
+    private MenuButton sortMenu() {
+        MenuButton menu = new MenuButton(data.getTaskSort().label());
+        menu.setId("sortMenu");
+        menu.getStyleClass().addAll("soft-button", "small-button", "sort-menu");
+        menu.setFocusTraversable(false);
+        menu.setMinWidth(Region.USE_PREF_SIZE);
+        menu.setTooltip(new Tooltip("Order of the tasks"));
+        ToggleGroup group = new ToggleGroup();
+        for (TaskSort sort : TaskSort.values()) {
+            RadioMenuItem item = new RadioMenuItem(sort.label());
+            item.setToggleGroup(group);
+            item.setSelected(sort == data.getTaskSort());
+            item.setOnAction(event -> {
+                data.setTaskSort(sort);
+                menu.setText(sort.label());
+                data.changed(); // the board's cards and the widgets follow
+                render();
+            });
+            menu.getItems().add(item);
+        }
+        return menu;
+    }
+
     /** A task was ticked on the board. */
     @Override
     void refresh() {
@@ -74,7 +103,7 @@ public class TaskContent extends StickerContent {
     private void render() {
         TaskList list = sticker.getSelectedList();
         taskRows.getChildren().clear();
-        for (TaskItem task : TaskRow.openTasks(list.getTasks())) {
+        for (TaskItem task : data.getTaskSort().openTasks(list.getTasks())) {
             taskRows.getChildren().add(task == editing
                     ? TaskForm.forEditing(task, () -> {
                         data.changed();
