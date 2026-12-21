@@ -6,6 +6,7 @@ import kg.ecla.monday.model.PictureStore;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.util.Duration;
+import javafx.geometry.Bounds;
 import javafx.geometry.Pos;
 import javafx.beans.binding.Bindings;
 import javafx.geometry.Orientation;
@@ -628,7 +629,21 @@ public class NoteContent extends StickerContent {
         bulletButton.setSelected(BULLET.equals(bullet));
         dashButton.setSelected(DASH.equals(bullet));
         numberButton.setSelected(bullet != null && bullet.matches("\\d+\\."));
+        showSize(size);
     }
+
+    /** The Size button shows the size where the cursor is, and marks it when it is not the normal one. */
+    private void showSize(Double size) {
+        double shown = size == null ? base : size;
+        String text = String.valueOf(Math.round(shown));
+        if (!text.equals(sizeMenu.getText())) {
+            sizeMenu.setText(text);
+        }
+        sizeMenu.pseudoClassStateChanged(CHANGED_SIZE, size != null && Math.abs(size - base) > 0.5);
+    }
+
+    private static final javafx.css.PseudoClass CHANGED_SIZE = javafx.css.PseudoClass.getPseudoClass("changed");
+    private final MenuButton sizeMenu = new MenuButton("Size");
 
     // ---------------------------------------------------------------------
     // Toolbar pieces
@@ -881,14 +896,10 @@ public class NoteContent extends StickerContent {
             line.getChildren().add(missing);
             return line;
         }
-        double ratio = image.getWidth() <= 0 ? 1 : image.getHeight() / image.getWidth();
         ImageView view = new ImageView(image);
-        view.setPreserveRatio(true);
         view.setSmooth(true);
-        view.fitWidthProperty().bind(Bindings.createDoubleBinding(
-                () -> Math.max(40, Math.min(image.getWidth(), Math.min(area.getWidth() - 48, 260 / ratio))),
-                area.widthProperty()));
-        StackPane frame = new StackPane(view);
+        showPictureSize(view, image, picture);
+        StackPane frame = new StackPane(view, stretchGrip(view, image, picture));
         frame.getStyleClass().addAll("note-picture", "clickable");
         Tooltip.install(frame, new Tooltip("Click for options"));
         frame.setOnMouseClicked(event -> {
@@ -896,12 +907,82 @@ public class NoteContent extends StickerContent {
             if (index >= 0) {
                 area.select(TextPos.ofLeading(index, 0));
             }
-            pictureMenu(picture, false).show(frame, event.getScreenX(), event.getScreenY());
+            // Shown on the text area, not on the picture: the text area may draw the picture line anew
+            // when the cursor moves, and a menu whose owner leaves the screen closes at once.
+            pictureMenu(picture, false).show(area, event.getScreenX(), event.getScreenY());
             event.consume();
         });
         frame.setOnMousePressed(javafx.event.Event::consume);
         line.getChildren().add(frame);
         return line;
+    }
+
+    /** The size it was stretched to, or else its own size (not wider than the note, not taller than 260). */
+    private void showPictureSize(ImageView view, Image image, String picture) {
+        view.fitWidthProperty().unbind();
+        double[] size = data.getPictureSize(picture);
+        if (size != null) {
+            view.setPreserveRatio(false);
+            view.fitWidthProperty().bind(Bindings.createDoubleBinding(
+                    () -> Math.max(MIN_PICTURE, Math.min(size[0], area.getWidth() - 48)), area.widthProperty()));
+            view.setFitHeight(size[1]);
+            return;
+        }
+        double ratio = image.getWidth() <= 0 ? 1 : image.getHeight() / image.getWidth();
+        view.setPreserveRatio(true);
+        view.setFitHeight(0);
+        view.fitWidthProperty().bind(Bindings.createDoubleBinding(
+                () -> Math.max(40, Math.min(image.getWidth(), Math.min(area.getWidth() - 48, 260 / ratio))),
+                area.widthProperty()));
+    }
+
+    private static final double MIN_PICTURE = 30;
+
+    /**
+     * The little corner at the bottom right of a picture: drag it to make the picture wider,
+     * narrower, taller or lower, each on its own. Double-click it for the picture's own size.
+     */
+    private Region stretchGrip(ImageView view, Image image, String picture) {
+        Region grip = new Region();
+        grip.getStyleClass().add("picture-stretch");
+        grip.setCursor(javafx.scene.Cursor.SE_RESIZE);
+        StackPane.setAlignment(grip, Pos.BOTTOM_RIGHT);
+        Tooltip.install(grip, new Tooltip("Drag to stretch. Double-click for the picture's own size."));
+        double[] start = new double[4]; // mouse x, y and picture width, height when the drag began
+        grip.setOnMousePressed(event -> {
+            Bounds shown = view.getBoundsInLocal();
+            start[0] = event.getScreenX();
+            start[1] = event.getScreenY();
+            start[2] = shown.getWidth();
+            start[3] = shown.getHeight();
+            event.consume();
+        });
+        grip.setOnMouseDragged(event -> {
+            double width = Math.max(MIN_PICTURE, Math.min(area.getWidth() - 48, start[2] + event.getScreenX() - start[0]));
+            double height = Math.max(MIN_PICTURE, Math.min(2000, start[3] + event.getScreenY() - start[1]));
+            view.fitWidthProperty().unbind();
+            view.setPreserveRatio(false);
+            view.setFitWidth(width);
+            view.setFitHeight(height);
+            event.consume();
+        });
+        grip.setOnMouseReleased(event -> {
+            if (start[2] > 0) {
+                data.setPictureSize(picture, new double[] {view.getFitWidth(), view.getFitHeight()});
+                showPictureSize(view, image, picture);
+                data.changed();
+            }
+            event.consume();
+        });
+        grip.setOnMouseClicked(event -> {
+            if (event.getClickCount() == 2) {
+                data.setPictureSize(picture, null);
+                showPictureSize(view, image, picture);
+                data.changed();
+            }
+            event.consume();
+        });
+        return grip;
     }
 
     /** Open / pin or unpin / remove, for a picture in the text or at the top. */
@@ -1039,11 +1120,11 @@ public class NoteContent extends StickerContent {
     }
 
     private MenuButton sizeMenu() {
-        MenuButton menu = new MenuButton("Size");
+        MenuButton menu = sizeMenu;
         menu.getStyleClass().addAll("soft-button", "small-button", "format-button", "size-menu");
         menu.setFocusTraversable(false);
         menu.setTooltip(new Tooltip("Text size of the selected words"));
-        MenuItem normal = new MenuItem("Normal");
+        MenuItem normal = new MenuItem("Normal (back to the note's size)");
         normal.setOnAction(event -> setSize(null));
         menu.getItems().addAll(normal, new SeparatorMenuItem());
         for (double size : SIZES) {
