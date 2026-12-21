@@ -6,6 +6,7 @@ import kg.ecla.monday.model.Sticker;
 import kg.ecla.monday.model.StickerType;
 import kg.ecla.monday.db.AppStore;
 import kg.ecla.monday.db.Backup;
+import kg.ecla.monday.storage.OldMondayFolder;
 import kg.ecla.monday.model.PictureStore;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -383,6 +384,39 @@ public class WindowManager {
         }
         closeEverything(); // without saving: that would write the old data over the backup
         return "";
+    }
+
+    /** Brings in the notes and tasks of the everyday Monday on this computer, after asking. */
+    String importOldMonday() {
+        Path folder = OldMondayFolder.DEFAULT;
+        if (!OldMondayFolder.exists(folder)) {
+            return "There is no data of the everyday Monday on this computer.";
+        }
+        OldMondayFolder.Contents old;
+        try {
+            old = OldMondayFolder.read(folder);
+        } catch (IOException | RuntimeException e) {
+            System.err.println("Could not read the old data: " + e);
+            return "The data of the everyday Monday could not be read.";
+        }
+        long tasks = old.stickers().stream().flatMap(s -> s.getTaskLists().stream()).mapToLong(l -> l.getTasks().size()).sum();
+        if (!Dialogs.confirm(boardStage, "Bring in your everyday Monday?",
+                old.stickers().size() + " notes, sketches and task lists with " + tasks + " tasks are added to "
+                        + "what is here. The everyday Monday itself is not changed.", "Bring in")) {
+            return "";
+        }
+        for (Sticker sticker : old.stickers()) {
+            for (String picture : sticker.getPictures()) {
+                try {
+                    store.pictures().addAs(picture, old.pictureFile(picture));
+                } catch (IOException e) {
+                    System.err.println("Could not bring in a picture: " + e.getMessage());
+                }
+            }
+        }
+        int added = data.addFrom(old.stickers(), old.history(), old.dismissedIds(), old.calendarUrl());
+        store.save(data);
+        return added == 0 ? "Everything was already here." : "Brought in " + added + " notes, sketches and task lists.";
     }
 
     private static FileChooser backupChooser(String title) {

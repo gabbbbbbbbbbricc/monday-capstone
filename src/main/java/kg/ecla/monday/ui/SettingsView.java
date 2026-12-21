@@ -148,7 +148,11 @@ class SettingsView extends VBox {
         restore.setId("restoreButton");
         restore.getStyleClass().add("soft-button");
         restore.setOnAction(event -> result.setText(windows.chooseAndRestore()));
-        return new VBox(10, explanation, new HBox(8, save, restore), result);
+        Button bringIn = new Button("Bring in the everyday Monday");
+        bringIn.setId("importButton");
+        bringIn.getStyleClass().add("soft-button");
+        bringIn.setOnAction(event -> result.setText(windows.importOldMonday()));
+        return new VBox(10, explanation, new HBox(8, save, restore), bringIn, result);
     }
 
     private static Node college(AppData data, CollegeCalendar college) {
