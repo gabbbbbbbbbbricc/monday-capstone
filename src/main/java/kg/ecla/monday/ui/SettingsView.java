@@ -16,7 +16,7 @@ import javafx.scene.layout.VBox;
 
 import java.io.IOException;
 
-/** The Settings page: light or dark, starting with Windows, and the college calendar. */
+/** The Settings page: light or dark, reminders, starting with Windows, the college calendar and backups. */
 class SettingsView extends VBox {
 
     SettingsView(AppData data, WindowManager windows) {
@@ -26,7 +26,8 @@ class SettingsView extends VBox {
                 section("Appearance", appearance(data, windows)),
                 section("Clock", clock(data, windows)),
                 section("Reminders and starting", reminders(data, windows)),
-                section("College calendar", college(data, windows.college())));
+                section("College calendar", college(data, windows.college())),
+                section("Backup", backup(windows)));
         setMaxWidth(640);
     }
 
@@ -129,6 +130,25 @@ class SettingsView extends VBox {
             }
         });
         return new VBox(10, explanation, times, sound, test, startup, desktop, problem);
+    }
+
+    private static Node backup(WindowManager windows) {
+        Label explanation = text("A backup is one file with everything in Monday. Titles, notes and pictures stay "
+                + "encrypted in it, so it can only be opened with the password you have now. Keep it on a USB "
+                + "stick or in the cloud. Restoring replaces everything with the backup and takes you to the login.");
+        Label result = new Label();
+        result.setId("backupResult");
+        result.setWrapText(true);
+        result.getStyleClass().add("card-text");
+        Button save = new Button("Make a backup");
+        save.setId("backupButton");
+        save.getStyleClass().add("soft-button");
+        save.setOnAction(event -> result.setText(windows.chooseAndBackUp()));
+        Button restore = new Button("Restore from a backup");
+        restore.setId("restoreButton");
+        restore.getStyleClass().add("soft-button");
+        restore.setOnAction(event -> result.setText(windows.chooseAndRestore()));
+        return new VBox(10, explanation, new HBox(8, save, restore), result);
     }
 
     private static Node college(AppData data, CollegeCalendar college) {

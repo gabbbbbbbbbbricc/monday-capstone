@@ -5,6 +5,7 @@ import kg.ecla.monday.model.DisplayMode;
 import kg.ecla.monday.model.Sticker;
 import kg.ecla.monday.model.StickerType;
 import kg.ecla.monday.db.AppStore;
+import kg.ecla.monday.db.Backup;
 import kg.ecla.monday.model.PictureStore;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -14,12 +15,17 @@ import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.stage.FileChooser;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.Duration;
 
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -328,11 +334,71 @@ public class WindowManager {
         Platform.exit();
     }
 
-    /** Saves, then closes every window and stops every timer, so nothing of the user stays behind. */
+    /** Saves, then closes everything and shows the login. */
     public void logout() {
-        if (!saveBeforeClosing("Log out")) {
-            return;
+        if (saveBeforeClosing("Log out")) {
+            closeEverything();
         }
+    }
+
+    // ---------------------------------------------------------------------
+    // Backups
+    // ---------------------------------------------------------------------
+
+    /** Asks where to save a backup and makes it. Returns what happened, for the settings page. */
+    String chooseAndBackUp() {
+        FileChooser chooser = backupChooser("Save a backup of Monday");
+        chooser.setInitialFileName("monday-backup-" + LocalDate.now() + ".db");
+        File file = chooser.showSaveDialog(boardStage);
+        return file == null ? "" : backUp(file.toPath());
+    }
+
+    String backUp(Path target) {
+        try {
+            store.backUp(data, target);
+            return "Backup saved: " + target.getFileName();
+        } catch (Backup.BackupException e) {
+            System.err.println(e.getMessage() + " " + e.getCause());
+            return e.getMessage();
+        }
+    }
+
+    String chooseAndRestore() {
+        File file = backupChooser("Restore Monday from a backup").showOpenDialog(boardStage);
+        return file == null ? "" : restore(file.toPath());
+    }
+
+    /** Asks first. After a restore the data on the screen is outdated, so it goes to the login. */
+    String restore(Path source) {
+        if (!Dialogs.confirm(boardStage, "Restore this backup?",
+                "Everything in Monday is replaced by \"" + source.getFileName() + "\". Then you log in "
+                        + "with the password the account had when the backup was made.", "Restore")) {
+            return "";
+        }
+        try {
+            store.restore(source);
+        } catch (Backup.BackupException e) {
+            System.err.println(e.getMessage() + " " + e.getCause());
+            return e.getMessage();
+        }
+        closeEverything(); // without saving: that would write the old data over the backup
+        return "";
+    }
+
+    private static FileChooser backupChooser(String title) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(title);
+        chooser.getExtensionFilters().addAll(new FileChooser.ExtensionFilter("Monday backup (*.db)", "*.db"),
+                new FileChooser.ExtensionFilter("All files", "*.*"));
+        Path documents = Path.of(System.getProperty("user.home"), "Documents");
+        if (Files.isDirectory(documents)) {
+            chooser.setInitialDirectory(documents.toFile());
+        }
+        return chooser;
+    }
+
+    /** Closes every window and stops every timer, so nothing of the user stays behind. */
+    private void closeEverything() {
         quitting = true;
         autoSave.stop();
         reminders.stop();
