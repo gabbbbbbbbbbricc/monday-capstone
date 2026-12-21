@@ -39,6 +39,13 @@
             <artifactId>sqlite-jdbc</artifactId>
             <version>3.51.2.0</version>
         </dependency>
+        <dependency>
+            <!-- Only for the tests in src/test (mvnw test); not part of the app or the installer. -->
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.13.4</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -47,6 +54,25 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.15.0</version>
+            </plugin>
+            <plugin>
+                <!-- Runs the JUnit tests. They run on the class path, so they can reach package-private code. -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.4</version>
+                <configuration>
+                    <useModulePath>false</useModulePath>
+                    <argLine>--enable-native-access=ALL-UNNAMED</argLine>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!-- The installer copies the libraries the app needs; test libraries stay out. -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.11.0</version>
+                <configuration>
+                    <includeScope>runtime</includeScope>
+                </configuration>
             </plugin>
             <plugin>
                 <!-- Lets you start the app with:  mvn javafx:run -->
