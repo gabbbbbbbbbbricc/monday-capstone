@@ -3,9 +3,16 @@
 A calm desktop planner for tasks, notes and sketches, with a dark ocean look.
 Capstone project for Java Programming Language, EC LA, Fall 2026.
 
-> **Status: in progress.** Monday existed as a personal project before this repository.
-> The first commit is its state on 20 December 2026, and the capstone requirements are
-> being built on top of it. The table below shows what works today and what is still planned.
+Monday keeps study, home and work in one calm window: task lists with deadlines, a priorities
+matrix, a focus timer, notes and sketches, and deadlines read from Moodle calendars by itself.
+Everything stays on your own computer in an SQLite database, and the private parts are encrypted
+with a key that only your password can make.
+
+> **Version 1.0.0.** Monday existed as a personal project before this repository. The first commit
+> is its state on 20 December 2026; the capstone requirements were built on top of it.
+>
+> **Download:** the Windows installer is on the [Releases page](https://github.com/gabbbbbbbbbbricc/monday-capstone/releases).
+> Java does not have to be installed.
 
 ## Features
 
@@ -20,10 +27,12 @@ Capstone project for Java Programming Language, EC LA, Fall 2026.
 | Long course names shortened (`JAVA101-25F Java Programming (Section 2)` → `Java Programming`); a click shows the full name, and lists can be renamed | works |
 | When a task disappears from a calendar, Monday asks before removing it | works |
 | Account, login, lockout (30 s after 5 wrong tries) and logout | works |
+| Change the password: everything is encrypted again with the new key, all or nothing | works |
 | SQLite database with related tables | works |
 | Encrypted titles, notes, pictures and settings (AES-GCM) | works |
 | Task table (`TableView`) with filters, adding, editing and deleting | works |
-| Report by list: open, overdue and finished tasks | works |
+| Report by list: open, overdue and finished tasks, export to CSV (Excel) | works |
+| Dark ("Night sea") and light ("Morning sea") look | works |
 | Backup and restore (Settings, Backup) | works |
 | Focus page: a timer of its own, focus and break lengths chosen by the user | works |
 | Spaces of your own (for example Study, Home, Work): tabs at the top, a folder per space in the sidebar with its lists, notes and sketches, Move to another space, and a Space filter in the task table | works |
@@ -31,7 +40,7 @@ Capstone project for Java Programming Language, EC LA, Fall 2026.
 | Drag the space tabs into the order you like | works |
 | Order of tasks in a list: nearest deadline, newest or oldest first, A to Z, Z to A, urgent or important first | works |
 | Pictures in notes can be stretched in width and height by their corner | works |
-| Windows installer (jpackage, WiX 3.14) | built; to be tested on a clean PC |
+| Windows installer (jpackage, WiX 3.14) | built |
 
 ## Screenshots
 
@@ -42,6 +51,8 @@ Capstone project for Java Programming Language, EC LA, Fall 2026.
 | ![Task table](docs/screenshots/06-task-table.png) | ![Calendars](docs/screenshots/09-calendars.png) |
 | **Focus timer** | **Creating the account** |
 | ![Focus](docs/screenshots/07-focus.png) | ![Create account](docs/screenshots/01-create-account.png) |
+| **Light look** | **Changing the password** |
+| ![Light look](docs/screenshots/13-light.png) | ![Password](docs/screenshots/12-password.png) |
 
 ## Documents
 
@@ -123,6 +134,19 @@ is `target\installer\Monday-1.0.0.exe`. It brings its own Java, so the computer 
 does not need one. The start class is `kg.ecla.monday.Launcher`: Java does not start a class that
 extends `Application` from the class path, so `Launcher` starts `MainApp` for it.
 
+## Tests
+
+```
+mvnw.cmd test
+```
+
+JUnit 5 tests in `src/test` check the parts where a mistake would hurt most: the password hash, AES-GCM
+(a wrong key or a changed byte is refused), the login rules and the 30 second lock (also after a
+restart), saving and loading through the DAOs (secrets are not readable in the file, accounts don't see
+each other's data, the JOIN of the task table), the update of an old database to spaces, changing the
+password (also that nothing changes when it fails halfway), the task orders, reading Moodle calendars
+and the CSV report. The screens were also tested by hand and with scripted clicks.
+
 ## Code structure
 
 | Package | Contents |
@@ -130,7 +154,7 @@ extends `Application` from the class path, so `Launcher` starts `MainApp` for it
 | `model` | the data classes: lists, tasks, notes, statistics |
 | `db` | the SQLite database and all SQL |
 | `security` | password hashing, the login rules and encryption |
-| `storage` | the data folder, shortcuts, and keeping Monday from running twice |
+| `storage` | the data folder, shortcuts, the CSV report, and keeping Monday from running twice |
 | `sync` | reading the Moodle calendar |
 | `ui` | windows, controllers, FXML and styles |
 

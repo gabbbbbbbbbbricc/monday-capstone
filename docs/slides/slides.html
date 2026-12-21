@@ -113,7 +113,8 @@
     <li>Same message for a wrong name or password; <b>5 wrong tries → 30 s pause</b>, kept in the database</li>
     <li>Titles, notes, pictures, settings and calendar links encrypted with <b>AES-GCM</b></li>
     <li>The key is made from the password with its own salt (<code>key_salt</code>) and lives <b>only in memory</b></li>
-    <li>Logout clears the data and the key → <b>a forgotten password cannot be recovered</b></li>
+    <li>Logout clears the data and wipes the key → <b>a forgotten password cannot be recovered</b></li>
+    <li>Changing the password encrypts everything again in <b>one transaction</b>: all or nothing</li>
   </ul>
   <div class="num">6</div>
 </section>
@@ -140,7 +141,8 @@
     <li><b>Restore</b>: asks first, checks the file, replaces everything, goes back to the login</li>
     <li><b>Installer</b>: <code>Monday-1.0.0.exe</code> made with jpackage + WiX 3.14, own Java inside,
       desktop shortcut, Start menu, folder choice</li>
-    <li>Tested by automatic UI tests: about 300 checks in 10 test runs</li>
+    <li>Report by list can be exported to <b>CSV</b> for Excel</li>
+    <li><b>30 JUnit tests</b> (<code>mvnw test</code>) + scripted UI tests with about 300 checks</li>
   </ul>
   <div class="num">8</div>
 </section>

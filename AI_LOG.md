@@ -156,3 +156,12 @@ From then on there is a new entry for every working session.
   itself after saving. **Where the AI was wrong:** its first idea for the picture was a JavaFX module
   (javafx.swing) that the project does not have; it changed to the same ImageIO code the project
   already uses instead of downloading a new library.
+
+- **2026-12-21, final polish:** my request: tests inside the project, changing the password, exporting the
+  report, a light-look screenshot, and wiping the key from memory. The AI wrote 30 JUnit tests, the
+  password change (all encrypted columns are encrypted again in one transaction) and the CSV export.
+  It made a test that breaks the change halfway on purpose, to show that the old password then still
+  opens everything. **Where the AI was wrong:** its first screen test for the password change looked for
+  a task's text among the labels on the screen and did not find it, although the data was fine; it
+  then checked the data itself. It also first sent my own installer script to Windows without the
+  path, which Windows here refuses, and forgot to set JAVA_HOME and WIX_HOME the second time.

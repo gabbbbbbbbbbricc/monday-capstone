@@ -90,6 +90,10 @@ that account then cannot be opened any more. Make backups (chapter 11) and keep 
 Monday only says <i>"Invalid username or password"</i>. It never tells which of the two was wrong.</p>
 <p>After <b>5 wrong tries</b> logging in is blocked for <b>30 seconds</b>. The window counts the seconds down.
 Restarting Monday does not end the pause.</p>
+<h3>Changing the password</h3>
+<p>Open <b>Settings → Password</b>, type the current password and the new one twice, and press
+<b>Change password</b>. Monday encrypts everything again with the new key (all or nothing) and then asks
+you to log in with the new password. Backups made earlier still open with the old password.</p>
 <h3>Logging out</h3>
 <p>Click your name at the bottom of the left side and choose <b>Log out</b>. Monday saves everything,
 closes all windows and forgets the key, so the data cannot be read until the next login.</p>
@@ -105,6 +109,7 @@ closes all windows and forgets the key, so the data cannot be read until the nex
   <li><b>Top:</b> the space tabs, the search field and the buttons <b>Note</b>, <b>Sketch</b> and <b>Task list</b>.</li>
   <li><b>Search</b> looks through all lists, tasks and notes as you type.</li>
 </ul>
+<p>In <b>Settings → Appearance</b> you choose the dark look (<i>Night sea</i>) or the light one (<i>Morning sea</i>).</p>
 <p>Closing the window does not end Monday: it keeps running next to the clock (system tray) so reminders
 still come. Use <b>Quit</b> to end it.</p>
 
@@ -181,7 +186,7 @@ The data comes from the database, joining tasks with their lists, stickers and s
   <tr><td>Show</td><td>All tasks, Not done yet, Overdue or Done.</td></tr>
 </table>
 <p>The filters work together; <b>Clear</b> resets them. Under the table the buttons add, edit and delete tasks
-(delete asks first). The <b>Report by list</b> counts, for each list, all tasks, open, overdue and done tasks, and how much of it is finished.</p>
+(delete asks first). <b>Export to CSV</b> saves the report as a file that Excel opens as a table. The <b>Report by list</b> counts, for each list, all tasks, open, overdue and done tasks, and how much of it is finished.</p>
 </div>
 
 <div>
@@ -241,6 +246,7 @@ valid when the backup was made. Files that are not Monday backups are refused an
 <table>
   <tr><th>Problem</th><th>What to do</th></tr>
   <tr><td>"Too many wrong tries"</td><td>Wait the 30 seconds that are shown, then try again.</td></tr>
+  <tr><td>I want a new password</td><td>Settings → Password (you need the current one).</td></tr>
   <tr><td>I forgot my password</td><td>It cannot be recovered. Restore a backup made with a password you know, or create a new account.</td></tr>
   <tr><td>Windows does not start the installer</td><td>See chapter 1 (unknown publisher, Smart App Control).</td></tr>
   <tr><td>The calendar shows "Could not reach the site"</td><td>Check the internet. Monday tries again every hour; <b>Check now</b> tries at once.</td></tr>
