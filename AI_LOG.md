@@ -130,3 +130,10 @@ From then on there is a new entry for every working session.
   test was wrong twice: it waited for the screen from inside the screen's own thread, so the test
   froze, and it sent the mouse clicks with the wrong kind of coordinates, so the bar seemed to land
   at 25% instead of 40%. The app was right both times; the tests were fixed.
+
+- **Later the same day:** four areas for task lists (My, Home, Study, Moodle) instead of two, the order
+  of tasks in a list, the Maven Wrapper and the installer. The database changes the old yes/no
+  `study` column into `area` by itself, also for old backups. The AI first tried to start the
+  packaged `.exe` on my computer to test it, but Windows Smart App Control blocks unsigned programs
+  here, so it has to be tested on another computer. In one test the AI named a variable `java`,
+  which hid the `java.time` package, so the test did not compile; it was fixed.

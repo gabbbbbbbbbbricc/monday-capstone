@@ -24,9 +24,10 @@ Capstone project for Java Programming Language, EC LA, Fall 2026.
 | Report by list: open, overdue and finished tasks | works |
 | Backup and restore (Settings, Backup) | works |
 | Focus page: a timer of its own, focus and break lengths chosen by the user | works |
-| Task lists in two areas, Study and Home, with an Area column in the task table | works |
+| Task lists in four areas: My, Home, Study and Moodle, with tabs, sidebar groups and an Area filter in the task table | works |
+| Order of tasks in a list: nearest deadline, newest first or urgent first | works |
 | Pictures in notes can be stretched in width and height by their corner | works |
-| Windows installer | planned |
+| Windows installer (jpackage, WiX 3.14) | built; to be tested on a clean PC |
 
 ## Technology
 
@@ -34,10 +35,11 @@ Java 25, JavaFX 25 (FXML), Maven. SQLite through JDBC.
 
 ## Build and run from source
 
-You need JDK 25 and Maven.
+You need JDK 25. Maven itself is not needed: the Maven Wrapper (`mvnw.cmd`) downloads the right
+version the first time.
 
 ```
-mvn javafx:run
+mvnw.cmd javafx:run
 ```
 
 Data is kept in `.monday-capstone` in the user's home folder. Everything is in
@@ -80,6 +82,21 @@ not Monday backups are refused before anything is changed.
 Settings → Backup → Bring in the everyday Monday reads the plain file of the earlier version
 (`~/.monday`) without changing it, and adds its notes, sketches, task lists and pictures. Doing it
 twice adds nothing the second time.
+
+## Build the Windows installer
+
+You need JDK 25 (it contains `jpackage`) and [WiX Toolset 3.14](https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm).
+Set `JAVA_HOME` to the JDK and `WIX_HOME` to the WiX folder (or put WiX on the `PATH`), then run:
+
+```
+build-installer.cmd
+```
+
+It runs `mvnw.cmd clean package dependency:copy-dependencies -DoutputDirectory=target\libs` and then
+`jpackage` with `--win-shortcut --win-menu --win-dir-chooser`, the icon and version 1.0.0. The result
+is `target\installer\Monday-1.0.0.exe`. It brings its own Java, so the computer it is installed on
+does not need one. The start class is `kg.ecla.monday.Launcher`: Java does not start a class that
+extends `Application` from the class path, so `Launcher` starts `MainApp` for it.
 
 ## Code structure
 
