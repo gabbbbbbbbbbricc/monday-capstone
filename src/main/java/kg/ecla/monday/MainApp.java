@@ -129,5 +129,8 @@ public class MainApp extends Application {
 
     public static void main(String[] args) {
         launch(args);
+        // Pictures are written with ImageIO, which can leave threads of the JDK's window toolkit running.
+        // Everything is saved by now (stop() ran), so end the program for sure.
+        System.exit(0);
     }
 }

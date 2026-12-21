@@ -1,6 +1,5 @@
 package kg.ecla.monday;
 
-import javafx.application.Application;
 
 /**
  * The start of the installed app. The .exe starts Monday from the class path, and there Java
@@ -13,6 +12,6 @@ public final class Launcher {
     }
 
     public static void main(String[] args) {
-        Application.launch(MainApp.class, args);
+        MainApp.main(args); // also ends the program when Monday is closed
     }
 }
