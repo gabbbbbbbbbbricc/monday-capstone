@@ -34,6 +34,11 @@ public class AppStore {
     private final PictureDao pictures;
     private final ReportDao reports;
 
+    /** The name of the account that is logged in. */
+    public String username() {
+        return session.user().username();
+    }
+
     public AppStore(Database database, Session session) {
         this.database = database;
         this.session = session;
@@ -147,6 +152,7 @@ public class AppStore {
         values.put("focusMinutes", String.valueOf(data.getFocusMinutes()));
         values.put("pictureSizes", data.pictureSizesText());
         values.put("taskSort", data.getTaskSort().name());
+        values.put("avatar", data.getAvatar());
         values.put("restMinutes", String.valueOf(data.getRestMinutes()));
         values.put("dismissedIds", String.join("\n", data.getDismissedIds()));
         return values;
@@ -163,6 +169,7 @@ public class AppStore {
         data.setFocusMinutes(number(values.get("focusMinutes"), 25));
         data.readPictureSizes(values.getOrDefault("pictureSizes", ""));
         data.setTaskSort(kg.ecla.monday.model.TaskSort.of(values.get("taskSort")));
+        data.setAvatar(values.getOrDefault("avatar", ""));
         data.setRestMinutes(number(values.get("restMinutes"), 5));
         values.getOrDefault("dismissedIds", "").lines().forEach(data.getDismissedIds()::add);
     }

@@ -19,5 +19,7 @@
         <PasswordField fx:id="repeatField" promptText="Password again"/>
         <Label fx:id="message" wrapText="true" styleClass="login-message"/>
         <Button fx:id="submitButton" maxWidth="Infinity" defaultButton="true" onAction="#onSubmit" styleClass="primary-button"/>
+        <!-- "New account" or back to "Log in"; hidden on the first start, when there is no account yet. -->
+        <Button fx:id="switchButton" maxWidth="Infinity" onAction="#onSwitch" styleClass="link-button"/>
     </VBox>
 </StackPane>

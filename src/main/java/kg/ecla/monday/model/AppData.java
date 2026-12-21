@@ -46,6 +46,8 @@ public class AppData {
     public static final int MAX_FOCUS_MINUTES = 180;
     public static final int MAX_REST_MINUTES = 60;
     private int focusMinutes = 25;
+    /** The account picture as PNG in Base64, or "" for the first letter of the name. */
+    private String avatar = "";
     private TaskSort taskSort = TaskSort.DEADLINE;
 
     public TaskSort getTaskSort() {
@@ -126,6 +128,23 @@ public class AppData {
 
     public List<Space> getSpaces() {
         return spaces;
+    }
+
+    /** Puts the space at this place among the tabs (0 is the first). */
+    public void moveSpace(Space space, int index) {
+        if (!spaces.remove(space)) {
+            return;
+        }
+        spaces.add(Math.max(0, Math.min(index, spaces.size())), space);
+        changed();
+    }
+
+    public String getAvatar() {
+        return avatar;
+    }
+
+    public void setAvatar(String avatar) {
+        this.avatar = avatar == null ? "" : avatar;
     }
 
     /** The space with this id; the first space if there is none (which should not happen). */

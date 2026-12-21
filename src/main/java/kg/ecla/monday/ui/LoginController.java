@@ -36,6 +36,8 @@ public class LoginController {
     @FXML private PasswordField repeatField;
     @FXML private Label message;
     @FXML private Button submitButton;
+    @FXML private Button switchButton;
+    private boolean hasAccounts;
 
     private AuthService auth;
     private Consumer<Session> onLogin;
@@ -69,15 +71,34 @@ public class LoginController {
         this.onLogin = onLogin;
         root.getChildren().add(0, new OceanBackground());
         creating = auth.needsAccount();
+        hasAccounts = !creating;
+        showMode();
+        showLockout();
+    }
+
+    /** Log in, or make one more account: every account has its own tasks, notes, picture and settings. */
+    @FXML
+    private void onSwitch() {
+        creating = !creating;
+        passwordField.clear();
+        repeatField.clear();
+        showMode();
+        usernameField.requestFocus();
+    }
+
+    private void showMode() {
         explanation.setText(creating
-                ? "Create your account. The password needs at least " + AuthService.MIN_PASSWORD_LENGTH
+                ? (hasAccounts ? "A new account has its own tasks, notes and settings. " : "Create your account. ")
+                        + "The password needs at least " + AuthService.MIN_PASSWORD_LENGTH
                         + " characters. Remember it well: nobody can recover it."
                 : "Welcome back. Log in to see your tasks and notes.");
         submitButton.setText(creating ? "Create account" : "Log in");
         repeatField.setVisible(creating);
         repeatField.setManaged(creating);
+        switchButton.setText(creating ? "I have an account: log in" : "New account");
+        switchButton.setVisible(hasAccounts);
+        switchButton.setManaged(hasAccounts);
         showMessage("");
-        showLockout();
     }
 
     @FXML
@@ -164,6 +185,7 @@ public class LoginController {
         passwordField.setDisable(busy);
         repeatField.setDisable(busy);
         usernameField.setDisable(busy);
+        switchButton.setDisable(busy);
     }
 
     private void showMessage(String text) {

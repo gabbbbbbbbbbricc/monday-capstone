@@ -33,7 +33,7 @@ public class AuthService {
         this.clock = clock;
     }
 
-    /** True on the very first start, when an account has to be created. */
+    /** True on the very first start, when an account has to be created. More can be made later. */
     public boolean needsAccount() throws SQLException {
         return !users.hasUsers();
     }
@@ -53,8 +53,8 @@ public class AuthService {
         if (!Arrays.equals(password, repeated)) {
             throw new AuthException("The two passwords are different.");
         }
-        if (users.hasUsers()) {
-            throw new AuthException("There is already an account.");
+        if (users.findByUsername(name).isPresent()) {
+            throw new AuthException("This username is taken. Choose another one.");
         }
         users.insert(name, PasswordUtil.hash(password), PasswordUtil.newSalt());
         return openSession(users.findByUsername(name).orElseThrow(), password);

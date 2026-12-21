@@ -76,7 +76,7 @@ public class BoardController {
     @FXML private HBox spaceTabs;
     @FXML private Button widgetsButton;
     @FXML private Button quitButton;
-    @FXML private Button logoutButton;
+    @FXML private Button accountButton;
     @FXML private TextField searchField;
     @FXML private Button newNoteButton;
     @FXML private Button newSketchButton;
@@ -131,7 +131,7 @@ public class BoardController {
         Icons.add(progressButton, "icon-chart");
         Icons.add(widgetsButton, "icon-widget");
         Icons.add(quitButton, "icon-power");
-        Icons.add(logoutButton, "icon-logout");
+        showAccount();
         Icons.add(newNoteButton, "icon-plus");
         Icons.add(newSketchButton, "icon-plus");
         Icons.add(newAreaButton, "icon-plus");
@@ -222,9 +222,56 @@ public class BoardController {
         updateWidgetsButton();
     }
 
+    private void showAccount() {
+        String name = windows.store().username();
+        accountButton.setText(name);
+        accountButton.setGraphic(Avatar.of(data.getAvatar(), name, 26));
+        accountButton.setTooltip(new javafx.scene.control.Tooltip("Your account: change the picture or log out"));
+    }
+
+    /** Change or remove the picture, or log out to open another account. */
     @FXML
-    private void onLogout() {
-        windows.logout();
+    private void onAccount() {
+        MenuItem picture = new MenuItem("Change picture...");
+        picture.setOnAction(event -> {
+            javafx.stage.FileChooser chooser = new javafx.stage.FileChooser();
+            chooser.setTitle("Choose your picture");
+            chooser.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Pictures",
+                    "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp"));
+            java.io.File file = chooser.showOpenDialog(root.getScene().getWindow());
+            if (file != null) {
+                setAvatar(file.toPath());
+            }
+        });
+        MenuItem remove = new MenuItem("Remove picture");
+        remove.setDisable(data.getAvatar().isEmpty());
+        remove.setOnAction(event -> {
+            data.setAvatar("");
+            data.changed();
+            showAccount();
+        });
+        MenuItem logout = new MenuItem("Log out");
+        logout.setId("logoutItem");
+        javafx.scene.layout.Region door = new javafx.scene.layout.Region();
+        door.getStyleClass().addAll("icon", "icon-logout");
+        logout.setGraphic(door);
+        logout.setOnAction(event -> windows.logout()); // saves, closes everything; the login can open another account
+        ContextMenu menu = new ContextMenu(picture, remove, new javafx.scene.control.SeparatorMenuItem(), logout);
+        menu.show(accountButton, javafx.geometry.Side.TOP, 0, -4);
+    }
+
+    /** Also used by tests. Returns false (and says so) if the file is not a picture. */
+    boolean setAvatar(java.nio.file.Path file) {
+        try {
+            data.setAvatar(Avatar.fromFile(file));
+            data.changed();
+            showAccount();
+            return true;
+        } catch (java.io.IOException | RuntimeException e) {
+            Dialogs.choose(root.getScene().getWindow(), "This picture could not be used",
+                    "Choose a PNG, JPG, GIF or BMP picture.", "OK", "Choose another");
+            return false;
+        }
     }
 
     @FXML
@@ -425,6 +472,7 @@ public class BoardController {
         for (Space space : data.getSpaces()) {
             ToggleButton tab = tab(space.getName(), space, group);
             tab.setContextMenu(spaceMenu(space));
+            dragToReorder(tab, space);
             spaceTabs.getChildren().add(tab);
         }
         Button add = new Button();
@@ -434,6 +482,57 @@ public class BoardController {
         add.setOnAction(event -> newSpace());
         spaceTabs.getChildren().add(add);
     }
+
+    /** A tab can be dragged left or right; where it is dropped, it stays (saved with the spaces). */
+    private void dragToReorder(ToggleButton tab, Space space) {
+        javafx.scene.input.DataFormat format = javafx.scene.input.DataFormat.PLAIN_TEXT;
+        tab.setOnDragDetected(event -> {
+            javafx.scene.input.Dragboard board = tab.startDragAndDrop(javafx.scene.input.TransferMode.MOVE);
+            board.setContent(java.util.Map.of(format, "space:" + space.getId()));
+            board.setDragView(tab.snapshot(null, null), event.getX(), event.getY());
+            tab.getStyleClass().add("dragging");
+            event.consume();
+        });
+        tab.setOnDragOver(event -> {
+            Object text = event.getDragboard().getContent(format);
+            if (text instanceof String s && s.startsWith("space:") && !s.equals("space:" + space.getId())) {
+                event.acceptTransferModes(javafx.scene.input.TransferMode.MOVE);
+                boolean before = event.getX() < tab.getWidth() / 2;
+                tab.pseudoClassStateChanged(DROP_BEFORE, before);
+                tab.pseudoClassStateChanged(DROP_AFTER, !before);
+            }
+            event.consume();
+        });
+        tab.setOnDragExited(event -> {
+            tab.pseudoClassStateChanged(DROP_BEFORE, false);
+            tab.pseudoClassStateChanged(DROP_AFTER, false);
+        });
+        tab.setOnDragDropped(event -> {
+            Object text = event.getDragboard().getContent(format);
+            boolean done = false;
+            if (text instanceof String s && s.startsWith("space:")) {
+                Space moved = data.getSpaces().stream().filter(x -> ("space:" + x.getId()).equals(s)).findFirst().orElse(null);
+                if (moved != null && moved != space) {
+                    dropSpace(moved, space, event.getX() < tab.getWidth() / 2);
+                    done = true;
+                }
+            }
+            event.setDropCompleted(done);
+            event.consume();
+        });
+        tab.setOnDragDone(event -> tab.getStyleClass().remove("dragging"));
+    }
+
+    /** Puts "moved" just before or after "target". Also used by tests. */
+    void dropSpace(Space moved, Space target, boolean before) {
+        List<Space> others = new ArrayList<>(data.getSpaces());
+        others.remove(moved);
+        int index = others.indexOf(target) + (before ? 0 : 1);
+        data.moveSpace(moved, index);
+    }
+
+    private static final javafx.css.PseudoClass DROP_BEFORE = javafx.css.PseudoClass.getPseudoClass("drop-before");
+    private static final javafx.css.PseudoClass DROP_AFTER = javafx.css.PseudoClass.getPseudoClass("drop-after");
 
     private ToggleButton tab(String name, Space space, ToggleGroup group) {
         ToggleButton tab = new ToggleButton(name);
