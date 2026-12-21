@@ -26,6 +26,15 @@ public final class Database {
         return database;
     }
 
+    Path file() {
+        return file.toAbsolutePath();
+    }
+
+    /** Making and restoring backups of this database. */
+    public Backup backup() {
+        return new Backup(this);
+    }
+
     /** A new connection. Use it in try-with-resources, so it is always closed. */
     public Connection connect() throws SQLException {
         Connection connection = DriverManager.getConnection("jdbc:sqlite:" + file);

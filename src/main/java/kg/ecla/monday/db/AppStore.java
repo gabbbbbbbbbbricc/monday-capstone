@@ -8,6 +8,7 @@ import kg.ecla.monday.model.TaskRecord;
 import kg.ecla.monday.security.Session;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.security.GeneralSecurityException;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -94,6 +95,19 @@ public class AppStore {
         try (Connection connection = database.connect()) {
             return reports.countByList(connection, session.user().id(), LocalDateTime.now());
         }
+    }
+
+    /** Saves the latest changes, then copies the whole database into the file. */
+    public void backUp(AppData data, Path target) throws Backup.BackupException {
+        if (!save(data)) {
+            throw new Backup.BackupException("Your latest changes could not be saved, so no backup was made.", null);
+        }
+        database.backup().saveTo(target);
+    }
+
+    /** Replaces everything with the backup. The data in memory is outdated afterwards: log out. */
+    public void restore(Path source) throws Backup.BackupException {
+        database.backup().restoreFrom(source);
     }
 
     /** At logout: throws the key away. */
