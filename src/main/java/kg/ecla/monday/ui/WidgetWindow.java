@@ -142,12 +142,13 @@ public class WidgetWindow {
         closeButton.getStyleClass().add("close-button");
         closeButton.setOnAction(event -> takeOffDesktop());
 
-        // The same desktop button as in the full window: pressing it again takes the widget away.
-        Button desktopButton = headerButton("icon-widget", "Take off the desktop (it stays on the board)");
+        // The same desktop button as in the full window: pressing it again leaves the widget mode
+        // and shows the sticker as a normal window again, right where it is.
+        Button desktopButton = headerButton("icon-widget", "Back to a normal window");
         desktopButton.getStyleClass().add("desktop-on");
-        desktopButton.setOnAction(event -> takeOffDesktop());
+        desktopButton.setOnAction(event -> windows.openEditor(sticker));
 
-        Button timerButton = headerButton("icon-timer", "Focus timer: 25 minutes of work, 5 of rest");
+        Button timerButton = headerButton("icon-timer", "Focus timer (the lengths are on the Focus page)");
         timerButton.setOnAction(event -> focusTimer.toggle());
 
         HBox header = new HBox(0, titleLabel, progressLabel, spacer, timerButton, new OpacityButton(sticker.getOpacity(), this::changeOpacity),
