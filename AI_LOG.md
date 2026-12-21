@@ -116,3 +116,9 @@ From then on there is a new entry for every working session.
   Russian letters: backup, encrypted text not readable in the file, a text file, a missing file and
   an empty database refused, Cancel, restore, login with the old password, data of the backup back;
   then all earlier tests.
+
+- **Later the same day:** bringing in the data of the everyday Monday (`OldMondayFolder`). Tried on
+  a copy of my real data: all 33 notes, sketches and lists came over unchanged, and the real
+  folder was checked to be unchanged. The AI's own test was wrong at first (it read the copy
+  before the window toolkit was running, so 5 sketches were missing from its count); the import
+  itself was right.

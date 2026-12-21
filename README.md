@@ -74,6 +74,10 @@ titles, notes and pictures stay encrypted in it. Restoring asks first, keeps the
 back to the login: the password is the one the account had when the backup was made. Files that are
 not Monday backups are refused before anything is changed.
 
+Settings → Backup → Bring in the everyday Monday reads the plain file of the earlier version
+(`~/.monday`) without changing it, and adds its notes, sketches, task lists and pictures. Doing it
+twice adds nothing the second time.
+
 ## Code structure
 
 | Package | Contents |
