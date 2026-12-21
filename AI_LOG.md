@@ -137,3 +137,14 @@ From then on there is a new entry for every working session.
   packaged `.exe` on my computer to test it, but Windows Smart App Control blocks unsigned programs
   here, so it has to be tested on another computer. In one test the AI named a variable `java`,
   which hid the `java.time` package, so the test did not compile; it was fixed.
+
+- **2026-12-21, spaces and several calendars:** my idea after using the app: my own spaces (tabs at
+  the top and folders in the sidebar) instead of four fixed areas, several calendar links with names,
+  short course names with the full name on a click, asking before removing tasks that vanished from
+  Moodle, more task orders and clearer filters in the task table. The AI wrote the code and the
+  database update: the stickers table is copied into a new one with a `space_id` foreign key,
+  because SQLite cannot add a foreign key to a column. **Where the AI was wrong:** in its first test
+  for this update, its handmade old table row had one value too many, then a stray number at the
+  start, so the test crashed twice before it really tested anything. It also first thought a failing
+  note test was a bug of the new code; printing what the editor held showed the note was saved,
+  just a little later than the test looked, and the same test passed when run again.

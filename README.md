@@ -16,7 +16,9 @@ Capstone project for Java Programming Language, EC LA, Fall 2026.
 | Search over all lists and notes | works |
 | Progress page with statistics | works |
 | Reminders and desktop widgets | works |
-| Study tasks from a Moodle calendar link | built, not yet confirmed with the real Moodle |
+| Deadlines from several calendar links (Moodle, courses, work), each with its own name and space, checked every hour | built, not yet confirmed with the real Moodle |
+| Long course names shortened (`JAVA101-25F Java Programming (Section 2)` → `Java Programming`); a click shows the full name, and lists can be renamed | works |
+| When a task disappears from a calendar, Monday asks before removing it | works |
 | Account, login, lockout (30 s after 5 wrong tries) and logout | works |
 | SQLite database with related tables | works |
 | Encrypted titles, notes, pictures and settings (AES-GCM) | works |
@@ -24,8 +26,8 @@ Capstone project for Java Programming Language, EC LA, Fall 2026.
 | Report by list: open, overdue and finished tasks | works |
 | Backup and restore (Settings, Backup) | works |
 | Focus page: a timer of its own, focus and break lengths chosen by the user | works |
-| Task lists in four areas: My, Home, Study and Moodle, with tabs, sidebar groups and an Area filter in the task table | works |
-| Order of tasks in a list: nearest deadline, newest first or urgent first | works |
+| Spaces of your own (for example Study, Home, Work): tabs at the top, a folder per space in the sidebar with its lists, notes and sketches, Move to another space, and a Space filter in the task table | works |
+| Order of tasks in a list: nearest deadline, newest or oldest first, A to Z, Z to A, urgent or important first | works |
 | Pictures in notes can be stretched in width and height by their corner | works |
 | Windows installer (jpackage, WiX 3.14) | built; to be tested on a clean PC |
 
@@ -51,17 +53,21 @@ one SQLite file, `monday.db`.
 |---|---|---|
 | `users` | id, username, password_hash, key_salt | the password is stored only as a salted PBKDF2 hash |
 | `login_lock` | id, failed_attempts, locked_until | |
-| `stickers` | id, user_id, type, title, note_text, note_rich, colours and window settings | title, note_text, note_rich |
-| `task_lists` | id, sticker_id, name | |
+| `stickers` | id, user_id, space_id, calendar_id, type, title, note_text, note_rich, colours and window settings | title, note_text, note_rich |
+| `spaces` | id, user_id, position, name, color | |
+| `calendars` | id, user_id, space_id, name, url | url (the secret calendar link) |
+| `task_lists` | id, sticker_id, name, full_name | |
 | `tasks` | id, list_id, title, due_at, important, urgent, done, completed_at | title |
 | `pictures` | name, user_id, content | content |
 | `history` | id, user_id, completed_at, list_name | |
-| `settings` | user_id, name, value | value (one of them is the secret Moodle link) |
+| `settings` | user_id, name, value | value |
 
-A sticker is a note, a sketch or a task list. `tasks.list_id` points to `task_lists.id`,
+A sticker is a note, a sketch or a task list, and it belongs to a space (`stickers.space_id`); a list
+made from a calendar also points to it (`stickers.calendar_id`). `tasks.list_id` points to `task_lists.id`,
 `task_lists.sticker_id` to `stickers.id`, and `stickers.user_id` to `users.id`. Deleting a
-sticker deletes its list and tasks (`ON DELETE CASCADE`). The task table joins these tables to show
-each task with the name of its list, and the report counts the tasks of each list (`ReportDao`).
+sticker deletes its list and tasks (`ON DELETE CASCADE`). A space that still holds stickers cannot be deleted by
+mistake: Monday first moves them to another space. The task table joins `tasks`, `task_lists`,
+`stickers` and `spaces` to show each task with its list and space, and the report counts the tasks of each list (`ReportDao`).
 
 Names of task lists, dates and usernames are readable in the file; titles and notes are not.
 
