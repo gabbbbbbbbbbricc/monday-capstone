@@ -1,11 +1,13 @@
 package kg.ecla.monday.db;
 
 import kg.ecla.monday.model.User;
+import kg.ecla.monday.security.Crypto;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.security.GeneralSecurityException;
 import java.util.Optional;
 
 /** All SQL about accounts and wrong logins. Values only ever go in through "?" placeholders. */
@@ -52,6 +54,78 @@ public class UserDao {
             insert.setString(2, passwordHash);
             insert.setString(3, keySalt);
             insert.executeUpdate();
+        }
+    }
+
+    /**
+     * A new password: every encrypted value of the user is decrypted with the old key and encrypted
+     * with the new one, and the new hash and key salt are stored. All of it is one transaction: if
+     * anything fails, nothing is changed and the old password still works.
+     */
+    public void changePassword(long userId, String passwordHash, String keySalt, Crypto from, Crypto to)
+            throws SQLException, GeneralSecurityException {
+        try (Connection connection = database.connect()) {
+            connection.setAutoCommit(false);
+            try {
+                String ofUser = " WHERE user_id = ?";
+                reencrypt(connection, userId, from, to, false,
+                        "SELECT name, value FROM settings" + ofUser,
+                        "UPDATE settings SET value = ? WHERE user_id = ? AND name = ?");
+                reencrypt(connection, userId, from, to, false,
+                        "SELECT id, url FROM calendars" + ofUser,
+                        "UPDATE calendars SET url = ? WHERE user_id = ? AND id = ?");
+                reencrypt(connection, userId, from, to, false,
+                        "SELECT id, title, note_text, note_rich FROM stickers" + ofUser,
+                        "UPDATE stickers SET title = ?, note_text = ?, note_rich = ? WHERE user_id = ? AND id = ?");
+                reencrypt(connection, userId, from, to, false,
+                        "SELECT tasks.id, tasks.title FROM tasks JOIN task_lists ON task_lists.id = tasks.list_id "
+                                + "JOIN stickers ON stickers.id = task_lists.sticker_id WHERE stickers.user_id = ?",
+                        "UPDATE tasks SET title = ? WHERE list_id IN (SELECT task_lists.id FROM task_lists JOIN stickers "
+                                + "ON stickers.id = task_lists.sticker_id WHERE stickers.user_id = ?) AND id = ?");
+                reencrypt(connection, userId, from, to, true,
+                        "SELECT name, content FROM pictures" + ofUser,
+                        "UPDATE pictures SET content = ? WHERE user_id = ? AND name = ?");
+                try (PreparedStatement update = connection.prepareStatement(
+                        "UPDATE users SET password_hash = ?, key_salt = ? WHERE id = ?")) {
+                    update.setString(1, passwordHash);
+                    update.setString(2, keySalt);
+                    update.setLong(3, userId);
+                    if (update.executeUpdate() != 1) {
+                        throw new SQLException("No such account");
+                    }
+                }
+                connection.commit();
+            } catch (SQLException | GeneralSecurityException | RuntimeException e) {
+                connection.rollback();
+                throw e;
+            }
+        }
+    }
+
+    /**
+     * The select gives a key first, then the encrypted columns. The update sets the encrypted
+     * columns, then takes the user id and the key.
+     */
+    private static void reencrypt(Connection connection, long userId, Crypto from, Crypto to, boolean bytes,
+                                  String select, String update) throws SQLException, GeneralSecurityException {
+        try (PreparedStatement query = connection.prepareStatement(select);
+             PreparedStatement write = connection.prepareStatement(update)) {
+            query.setLong(1, userId);
+            try (ResultSet row = query.executeQuery()) {
+                int columns = row.getMetaData().getColumnCount() - 1;
+                while (row.next()) {
+                    for (int i = 1; i <= columns; i++) {
+                        if (bytes) {
+                            write.setBytes(i, to.encrypt(from.decrypt(row.getBytes(i + 1))));
+                        } else {
+                            write.setString(i, to.encryptText(from.decryptText(row.getString(i + 1))));
+                        }
+                    }
+                    write.setLong(columns + 1, userId);
+                    write.setString(columns + 2, row.getString(1));
+                    write.executeUpdate();
+                }
+            }
         }
     }
 

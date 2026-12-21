@@ -77,6 +77,44 @@ public class AuthService {
         throw new AuthException("Invalid username or password.");
     }
 
+    /** What a password change needs; made beside the window, because hashing takes a moment. */
+    public record PasswordChange(long userId, String passwordHash, String keySalt, Crypto newCrypto) {
+    }
+
+    /**
+     * Checks the current password and the rules for the new one, and makes the new hash and key.
+     * Nothing is stored yet. A wrong current password counts as a wrong login.
+     */
+    public PasswordChange preparePasswordChange(String username, char[] current, char[] fresh, char[] repeated)
+            throws AuthException, SQLException, GeneralSecurityException {
+        if (secondsLocked() > 0) {
+            throw new AuthException("Too many wrong tries. Try again in " + secondsLocked() + " s.");
+        }
+        User user = users.findByUsername(username).orElseThrow(() -> new AuthException("The account is gone."));
+        if (!PasswordUtil.verify(current, user.passwordHash())) {
+            countWrongLogin();
+            throw new AuthException("The current password is not right.");
+        }
+        if (fresh.length < MIN_PASSWORD_LENGTH) {
+            throw new AuthException("The new password needs at least " + MIN_PASSWORD_LENGTH + " characters.");
+        }
+        if (!Arrays.equals(fresh, repeated)) {
+            throw new AuthException("The two new passwords are different.");
+        }
+        if (Arrays.equals(fresh, current)) {
+            throw new AuthException("The new password is the same as the current one.");
+        }
+        users.saveLock(new LoginLock(0, 0));
+        String keySalt = PasswordUtil.newSalt();
+        return new PasswordChange(user.id(), PasswordUtil.hash(fresh), keySalt, Crypto.fromPassword(fresh, keySalt));
+    }
+
+    /** Stores the new password and encrypts everything again with the new key (one transaction). */
+    public void applyPasswordChange(PasswordChange change, Crypto current) throws SQLException, GeneralSecurityException {
+        users.changePassword(change.userId(), change.passwordHash(), change.keySalt(), current, change.newCrypto());
+        change.newCrypto().forget(); // the user logs in again with the new password
+    }
+
     /** Makes the key to the user's data. It has its own salt, so it has nothing to do with the stored hash. */
     private static Session openSession(User user, char[] password) throws GeneralSecurityException {
         return new Session(user, Crypto.fromPassword(password, user.keySalt()));

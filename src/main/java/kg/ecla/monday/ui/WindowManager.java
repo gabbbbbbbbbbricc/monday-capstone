@@ -385,6 +385,60 @@ public class WindowManager {
         return file == null ? "" : restore(file.toPath());
     }
 
+    /**
+     * A new password. The heavy hashing runs beside the window; the re-encryption then runs on the
+     * JavaFX thread, so the auto-save cannot write with the old key in between. Afterwards the
+     * user logs in again, without saving (the data is saved before, with the old key).
+     */
+    void changePassword(char[] current, char[] fresh, char[] repeated, java.util.function.Consumer<String> done) {
+        if (data.isUnsaved() && !store.save(data)) {
+            done.accept("Your last changes could not be saved, so the password was not changed.");
+            return;
+        }
+        javafx.concurrent.Task<kg.ecla.monday.security.AuthService.PasswordChange> work = new javafx.concurrent.Task<>() {
+            @Override
+            protected kg.ecla.monday.security.AuthService.PasswordChange call() throws Exception {
+                try {
+                    return store.preparePasswordChange(current, fresh, repeated);
+                } finally {
+                    java.util.Arrays.fill(current, ' ');
+                    java.util.Arrays.fill(fresh, ' ');
+                    java.util.Arrays.fill(repeated, ' ');
+                }
+            }
+        };
+        work.setOnSucceeded(event -> {
+            if (data.isUnsaved() && !store.save(data)) {
+                done.accept("Your last changes could not be saved, so the password was not changed.");
+                return;
+            }
+            try {
+                store.applyPasswordChange(work.getValue());
+            } catch (java.sql.SQLException | java.security.GeneralSecurityException e) {
+                System.err.println("Password change failed: " + e.getMessage());
+                done.accept("The password could not be changed. Nothing was changed; the old password still works.");
+                return;
+            }
+            done.accept("");
+            Dialogs.inform(boardStage, "Your password is changed",
+                    "Everything is now encrypted with the new password. Log in again with it. "
+                            + "Backups made before still open with the old password.", "Log in again");
+            closeEverything(); // without saving: the store still has the old key
+        });
+        work.setOnFailed(event -> {
+            Throwable problem = work.getException();
+            if (problem instanceof kg.ecla.monday.security.AuthService.AuthException) {
+                done.accept(problem.getMessage());
+            } else {
+                System.err.println("Password change failed: " + problem);
+                done.accept("The password could not be changed. Nothing was changed; the old password still works.");
+            }
+        });
+        Thread thread = new Thread(work, "password");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
     /** Asks first. After a restore the data on the screen is outdated, so it goes to the login. */
     String restore(Path source) {
         if (!Dialogs.confirm(boardStage, "Restore this backup?",

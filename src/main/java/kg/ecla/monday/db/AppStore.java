@@ -34,6 +34,25 @@ public class AppStore {
     private final PictureDao pictures;
     private final ReportDao reports;
 
+    /** Step 1 of a new password, beside the window: checks and makes the new key. */
+    public kg.ecla.monday.security.AuthService.PasswordChange preparePasswordChange(char[] current, char[] fresh, char[] repeated)
+            throws kg.ecla.monday.security.AuthService.AuthException, SQLException, GeneralSecurityException {
+        return auth().preparePasswordChange(username(), current, fresh, repeated);
+    }
+
+    /**
+     * Step 2, on the JavaFX thread so no save can come in between: everything is encrypted again.
+     * After this the data in memory must not be saved with this store any more: log out.
+     */
+    public void applyPasswordChange(kg.ecla.monday.security.AuthService.PasswordChange change)
+            throws SQLException, GeneralSecurityException {
+        auth().applyPasswordChange(change, session.crypto());
+    }
+
+    private kg.ecla.monday.security.AuthService auth() {
+        return new kg.ecla.monday.security.AuthService(new UserDao(database), java.time.Clock.systemUTC());
+    }
+
     /** The name of the account that is logged in. */
     public String username() {
         return session.user().username();

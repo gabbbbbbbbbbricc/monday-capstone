@@ -1,5 +1,6 @@
 package kg.ecla.monday.ui;
 
+import java.util.List;
 import kg.ecla.monday.model.AppData;
 import kg.ecla.monday.storage.Shortcuts;
 import javafx.geometry.Pos;
@@ -27,6 +28,7 @@ class SettingsView extends VBox {
                 section("Clock", clock(data, windows)),
                 section("Reminders and starting", reminders(data, windows)),
                 section("Calendars", new CalendarSettings(data, windows.college())),
+                section("Password", password(windows)),
                 section("Backup", backup(windows)));
         setMaxWidth(640);
     }
@@ -130,6 +132,47 @@ class SettingsView extends VBox {
             }
         });
         return new VBox(10, explanation, times, sound, test, startup, desktop, problem);
+    }
+
+    /** A new password: everything is encrypted again with it, then the login comes. */
+    private static Node password(WindowManager windows) {
+        Label explanation = text("Your data is encrypted with a key made from your password. A new password "
+                + "encrypts everything again; then you log in with it. Nobody can recover a forgotten password.");
+        javafx.scene.control.PasswordField current = new javafx.scene.control.PasswordField();
+        current.setId("currentPassword");
+        current.setPromptText("Current password");
+        javafx.scene.control.PasswordField fresh = new javafx.scene.control.PasswordField();
+        fresh.setId("newPassword");
+        fresh.setPromptText("New password (at least 8 characters)");
+        javafx.scene.control.PasswordField repeat = new javafx.scene.control.PasswordField();
+        repeat.setId("repeatPassword");
+        repeat.setPromptText("New password again");
+        Label result = new Label();
+        result.setId("passwordResult");
+        result.setWrapText(true);
+        result.getStyleClass().add("form-problem");
+        result.managedProperty().bind(result.textProperty().isNotEmpty());
+        Button change = new Button("Change password");
+        change.setId("changePassword");
+        change.getStyleClass().add("soft-button");
+        change.setOnAction(event -> {
+            change.setDisable(true);
+            result.setText("Checking...");
+            windows.changePassword(current.getText().toCharArray(), fresh.getText().toCharArray(),
+                    repeat.getText().toCharArray(), problem -> {
+                        change.setDisable(false);
+                        result.setText(problem);
+                        current.clear();
+                        if (problem.isEmpty()) {
+                            fresh.clear();
+                            repeat.clear();
+                        }
+                    });
+        });
+        for (javafx.scene.control.PasswordField field : List.of(current, fresh, repeat)) {
+            field.setMaxWidth(360);
+        }
+        return new VBox(10, explanation, current, fresh, repeat, change, result);
     }
 
     private static Node backup(WindowManager windows) {

@@ -89,6 +89,20 @@ final class Dialogs {
         return answer[0];
     }
 
+    /** Just tells something; one button. */
+    static void inform(Window owner, String title, String explanation, String action) {
+        Stage stage = stage(owner, title);
+        Button ok = new Button(action);
+        ok.setId("dialogOk");
+        ok.getStyleClass().add("primary-button");
+        ok.setDefaultButton(true);
+        ok.setOnAction(event -> stage.close());
+        Button none = cancel(stage, "");
+        none.setVisible(false);
+        none.setManaged(false);
+        show(stage, owner, title, explanation, List.of(), none, ok);
+    }
+
     /** Asks to pick one of the options. Returns it, or null if cancelled. */
     static <T> T pick(Window owner, String question, String explanation, List<T> options, String action) {
         List<T> chosen = new java.util.ArrayList<>();
