@@ -166,4 +166,19 @@ class StickerCard extends VBox {
         label.getStyleClass().add("card-muted");
         return label;
     }
+
+    /*
+     * The board's FlowPane asks for the height without telling the width. Long task names wrap
+     * onto a second line only at the card's real width, so without this the card was taller than
+     * its row and lay over the card below. The card's width is fixed, so it is used here.
+     */
+    @Override
+    protected double computePrefHeight(double width) {
+        return super.computePrefHeight(width < 0 ? prefWidth(-1) : width);
+    }
+
+    @Override
+    protected double computeMinHeight(double width) {
+        return super.computeMinHeight(width < 0 ? prefWidth(-1) : width);
+    }
 }

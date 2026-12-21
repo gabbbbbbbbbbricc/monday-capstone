@@ -17,6 +17,8 @@ final class Deadlines {
     static final LocalTime END_OF_DAY = LocalTime.of(23, 59);
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH);
+    /** For dates more than half a year away, so "Jun 7" of a later year is not mistaken for this one. */
+    private static final DateTimeFormatter DAY_AND_YEAR = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.ENGLISH);
     private static final DateTimeFormatter TIME_24 = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter TIME_12 = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
     /** Typed into the time field in AM/PM mode; the AM/PM button sits next to it. */
@@ -47,7 +49,7 @@ final class Deadlines {
 
     static String text(LocalDateTime dueAt) {
         long days = ChronoUnit.DAYS.between(LocalDate.now(), dueAt.toLocalDate());
-        String day = days == 0 ? "Today" : days == 1 ? "Tomorrow" : days == -1 ? "Yesterday" : DAY.format(dueAt);
+        String day = days == 0 ? "Today" : days == 1 ? "Tomorrow" : days == -1 ? "Yesterday" : (Math.abs(days) <= 180 ? DAY : DAY_AND_YEAR).format(dueAt);
         return day + timeSuffix(dueAt);
     }
 
