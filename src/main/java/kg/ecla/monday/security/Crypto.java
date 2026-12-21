@@ -31,7 +31,12 @@ public final class Crypto {
     /** Makes the key from the password. The salt is a different one than that of the login hash. */
     static Crypto fromPassword(char[] password, String keySalt) throws GeneralSecurityException {
         byte[] salt = Base64.getDecoder().decode(keySalt);
-        return new Crypto(new SecretKeySpec(PasswordUtil.pbkdf2(password, salt), "AES"));
+        byte[] raw = PasswordUtil.pbkdf2(password, salt);
+        try {
+            return new Crypto(new SecretKeySpec(raw, "AES")); // the key object keeps its own copy
+        } finally {
+            Arrays.fill(raw, (byte) 0); // so the raw key bytes don't wait in memory for the garbage collector
+        }
     }
 
     /** Returns a random IV followed by the encrypted bytes. Equal texts look different because of the IV. */
@@ -66,6 +71,13 @@ public final class Crypto {
 
     /** At logout. Nothing can be read or written with this object any more. */
     public void forget() {
+        if (key != null) {
+            try {
+                key.destroy(); // wipes the key bytes where Java allows it
+            } catch (javax.security.auth.DestroyFailedException e) {
+                // this kind of key cannot wipe itself; dropping it below still makes it unusable
+            }
+        }
         key = null;
     }
 
