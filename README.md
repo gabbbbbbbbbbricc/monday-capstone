@@ -33,6 +33,22 @@ Capstone project for Java Programming Language, EC LA, Fall 2026.
 | Pictures in notes can be stretched in width and height by their corner | works |
 | Windows installer (jpackage, WiX 3.14) | built; to be tested on a clean PC |
 
+## Screenshots
+
+| Today | Priorities |
+|---|---|
+| ![Today](docs/screenshots/02-today.png) | ![Priorities](docs/screenshots/04-priorities.png) |
+| **Task table with filters and report** | **Calendars from Moodle** |
+| ![Task table](docs/screenshots/06-task-table.png) | ![Calendars](docs/screenshots/09-calendars.png) |
+| **Focus timer** | **Creating the account** |
+| ![Focus](docs/screenshots/07-focus.png) | ![Create account](docs/screenshots/01-create-account.png) |
+
+## Documents
+
+- [User guide (PDF)](docs/Monday-User-Guide.pdf): installing, every page of the app, calendars, backup, and
+  why a forgotten password cannot be recovered. Its source is [docs/guide/guide.html](docs/guide/guide.html).
+- [AI log](AI_LOG.md): how AI was used, with the places where it was wrong.
+
 ## Technology
 
 Java 25, JavaFX 25 (FXML), Maven. SQLite through JDBC.

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Monday – User Guide</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #1b2733; }
+  h1 { font-size: 26pt; color: #0b3a5b; margin: 0 0 4pt; }
+  h2 { font-size: 15pt; color: #0b3a5b; border-bottom: 2px solid #9fd0f5; padding-bottom: 3pt; margin: 18pt 0 8pt; }
+  h3 { font-size: 11.5pt; color: #0b3a5b; margin: 12pt 0 4pt; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt 16pt; padding: 0; }
+  li { margin-bottom: 3pt; }
+  img { display: block; margin-left: auto; margin-right: auto; width: 66%; border: 1px solid #c9d6e2; border-radius: 6px; margin: 4pt 0 2pt; }
+  img.tall { width: 34%; }
+  img.small { width: 40%; }
+  .caption { font-size: 9pt; color: #5b6b7a; margin-bottom: 8pt; text-align: center; }
+  img, .caption, table, .note, .warn { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .note { background: #eaf5fd; border-left: 4px solid #3a8fd6; padding: 6pt 9pt; margin: 8pt 0; border-radius: 4px; }
+  .warn { background: #fdf0ea; border-left: 4px solid #d6603a; padding: 6pt 9pt; margin: 8pt 0; border-radius: 4px; }
+  .cover { text-align: center; padding-top: 55mm; }
+  .cover .sub { font-size: 13pt; color: #3d5466; }
+  .cover .meta { margin-top: 40mm; font-size: 10.5pt; color: #3d5466; }
+  .page { page-break-before: always; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt; font-size: 9.5pt; }
+  th, td { border: 1px solid #c9d6e2; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #eaf5fd; }
+  code, kbd { font-family: Consolas, monospace; font-size: 9.5pt; background: #eef2f5; padding: 0 3pt; border-radius: 3px; }
+  .toc li { margin-bottom: 2pt; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Monday</h1>
+  <p class="sub">A calm desktop planner for tasks, notes and sketches</p>
+  <p class="sub">User Guide · version 1.0.0</p>
+  <div class="meta">
+    <p>Capstone project · Java Programming Language · EC LA · Fall 2026</p>
+    <p>Author: Amina</p>
+  </div>
+</div>
+
+<div class="page">
+<h2>Contents</h2>
+<ol class="toc">
+  <li>Installing Monday</li>
+  <li>Your account: creating it and logging in</li>
+  <li>The main window</li>
+  <li>Spaces: Study, Home, Work and your own</li>
+  <li>Task lists and tasks</li>
+  <li>Today, Priorities and Focus</li>
+  <li>Notes, sketches and desktop widgets</li>
+  <li>The task table, filters and the report</li>
+  <li>Calendars from Moodle and other sites</li>
+  <li>Several accounts and your picture</li>
+  <li>Backup and restore</li>
+  <li>Your data and security</li>
+  <li>Problems and answers</li>
+</ol>
+
+<h2>1. Installing Monday</h2>
+<ol>
+  <li>Download <code>Monday-1.0.0.exe</code> from the project's GitHub page, section <b>Releases</b>.</li>
+  <li>Double-click it. Choose the folder for Monday (or keep the suggested one) and press <b>Install</b>.</li>
+  <li>Start Monday from the desktop shortcut or from the Start menu.</li>
+</ol>
+<p>Java does not have to be installed: Monday brings its own.</p>
+<div class="note">Windows may warn that the program comes from an unknown publisher, because the installer is
+not signed with a paid certificate. Choose <b>More info → Run anyway</b> if you trust the file. On
+computers with <i>Smart App Control</i> turned on, Windows blocks unsigned programs completely.</div>
+<p>To remove Monday, use <b>Settings → Apps</b> in Windows. Your data stays in the folder
+<code>%USERPROFILE%\.monday</code> until you delete it yourself.</p>
+</div>
+
+<div class="page">
+<h2>2. Your account: creating it and logging in</h2>
+<p>On the first start Monday asks you to create an account: a username and a password of at least
+<b>8 characters</b>, typed twice.</p>
+<img class="small" src="../screenshots/01-create-account.png" alt="Create account">
+<p class="caption">The first start: creating the account.</p>
+<div class="warn"><b>Remember your password.</b> Your tasks and notes are encrypted with a key that is made
+from your password. The password itself is not stored anywhere, only a check value of it.
+<b>A forgotten password cannot be recovered</b>, not by Monday and not by anyone else. The data of
+that account then cannot be opened any more. Make backups (chapter 11) and keep the password safe.</div>
+<h3>Logging in</h3>
+<p>Next time, enter your username and password and press <b>Log in</b> (or Enter). If something is wrong,
+Monday only says <i>"Invalid username or password"</i>. It never tells which of the two was wrong.</p>
+<p>After <b>5 wrong tries</b> logging in is blocked for <b>30 seconds</b>. The window counts the seconds down.
+Restarting Monday does not end the pause.</p>
+<h3>Logging out</h3>
+<p>Click your name at the bottom of the left side and choose <b>Log out</b>. Monday saves everything,
+closes all windows and forgets the key, so the data cannot be read until the next login.</p>
+</div>
+
+<div>
+<h2>3. The main window</h2>
+<img src="../screenshots/02-today.png" alt="Main window">
+<p class="caption">The main window with the Today page.</p>
+<ul>
+  <li><b>Left side:</b> the pages (Today, Priorities, All tasks, Task table, Focus, Notes, Sketches,
+  Progress), then a folder for every space, then widgets, your account, Settings and Quit.</li>
+  <li><b>Top:</b> the space tabs, the search field and the buttons <b>Note</b>, <b>Sketch</b> and <b>Task list</b>.</li>
+  <li><b>Search</b> looks through all lists, tasks and notes as you type.</li>
+</ul>
+<p>Closing the window does not end Monday: it keeps running next to the clock (system tray) so reminders
+still come. Use <b>Quit</b> to end it.</p>
+
+<h2>4. Spaces: Study, Home, Work and your own</h2>
+<p>A space keeps its own task lists, notes, sketches and calendars, so different parts of life do not get
+mixed up. New accounts start with <b>My</b>, <b>Home</b> and <b>Study</b>.</p>
+<img src="../screenshots/03-study-tab.png" alt="Study tab">
+<p class="caption">The Study tab: every page shows only what belongs to Study.</p>
+<ul>
+  <li><b>Choose a tab</b> at the top: Today, Priorities, All tasks, Notes, Sketches and the table then show only
+  that space, and the left side shows only its folder. <b>All</b> shows everything.</li>
+  <li><b>+</b> creates a new space: type a name (for example <i>Work</i>). It gets a colour of its own.</li>
+  <li><b>Drag a tab</b> left or right to change the order. The order is saved.</li>
+  <li><b>Right-click a tab</b> to rename it, change its colour or delete it. When a space is deleted, Monday
+  asks where its things should go. Nothing is lost.</li>
+  <li><b>Right-click a list or note</b> on the left and choose <b>Move to …</b> to put it into another space.</li>
+  <li>A new note, sketch or list goes into the open space. On the <b>All</b> tab Monday asks which space.</li>
+</ul>
+</div>
+
+<div>
+<h2>5. Task lists and tasks</h2>
+<p>Press <b>Task list</b> to make a list. In the list window:</p>
+<ul>
+  <li>Type a task and press Enter. Add a <b>deadline</b> with the calendar button; a deadline can repeat
+  (every day, week or month).</li>
+  <li>Mark a task <b>important</b> (star) or <b>urgent</b> (flag).</li>
+  <li>Tick the circle when it is done. Done tasks move down; a tick can be undone right away.</li>
+  <li>The <b>order</b> button sorts the open tasks: nearest deadline, newest first, oldest first, A to Z,
+  Z to A, urgent first or important first.</li>
+  <li>To <b>delete</b> a task or list, use its menu. Monday always asks <i>"Are you sure?"</i> first.</li>
+</ul>
+<p>Empty titles and impossible dates are refused with a short message.</p>
+<p><b>All tasks</b> shows every list as a card; a click opens the list.</p>
+
+<h2>6. Today, Priorities and Focus</h2>
+<p><b>Today</b> shows what is overdue, due today and in the next 7 days, and what you finished today.</p>
+<p><b>Priorities</b> sorts open tasks into four boxes (important and urgent, important, urgent, neither).
+Drag a task to another box to change it. The coloured name next to a task is its list. Long names end in
+"…": click the name to see the full name, open the list or rename it.</p>
+<img src="../screenshots/04-priorities.png" alt="Priorities">
+<p class="caption">Priorities. A click on a list name shows a small menu.</p>
+</div>
+
+<div>
+<p><b>Focus</b> is a work timer: write what you are working on, choose the length of a focus round and a
+break, and press <b>Start</b>. A soft sound marks the end of each round. Pause, Stop and Skip are next to it.</p>
+<img src="../screenshots/07-focus.png" alt="Focus">
+<p class="caption">The Focus page.</p>
+<p><b>Progress</b> shows how many tasks you finished per day and per list.</p>
+
+<h2>7. Notes, sketches and desktop widgets</h2>
+<p><b>Notes</b> can have headings, bold and italic text, bullet and numbered lists, and pictures. Drag the
+corner of a picture to make it wider or taller; double-click the corner to reset it. <b>Sketches</b> are
+drawings with pens and colours.</p>
+<img class="tall" src="../screenshots/11-note.png" alt="A note">
+<p class="caption">A note in its own window.</p>
+<p>Any note, sketch or list can become a <b>widget</b> on the desktop: small, see-through and always there.
+The monitor button in a window puts it on the desktop; clicking it again makes it a normal window.
+<b>Hide widgets</b> on the left hides all of them at once.</p>
+</div>
+
+<div>
+<h2>8. The task table, filters and the report</h2>
+<p><b>Task table</b> shows every task in one table: done, task, list, space, deadline, priority and status.
+The data comes from the database, joining tasks with their lists, stickers and spaces.</p>
+<img src="../screenshots/06-task-table.png" alt="Task table">
+<p class="caption">The task table with its filters and the report by list.</p>
+<table>
+  <tr><th>Filter</th><th>What it does</th></tr>
+  <tr><td>Title contains</td><td>Shows only tasks whose title contains the typed word.</td></tr>
+  <tr><td>Space</td><td>Shows one space only. It follows the tab at the top.</td></tr>
+  <tr><td>List</td><td>Shows one list only.</td></tr>
+  <tr><td>Show</td><td>All tasks, Not done yet, Overdue or Done.</td></tr>
+</table>
+<p>The filters work together; <b>Clear</b> resets them. Under the table the buttons add, edit and delete tasks
+(delete asks first). The <b>Report by list</b> counts, for each list, all tasks, open, overdue and done tasks, and how much of it is finished.</p>
+</div>
+
+<div>
+<h2>9. Calendars from Moodle and other sites</h2>
+<p>Monday can bring deadlines from calendar links (<code>.ics</code>) by itself, every hour.</p>
+<ol>
+  <li>In Moodle open <b>Calendar → Import or export calendars → Export calendar</b>.</li>
+  <li>Choose <b>All events</b> and the longest period, press <b>Get calendar URL</b> and copy the link.</li>
+  <li>In Monday open <b>Settings → Calendars</b>. Give the calendar a name (for example <i>College</i>),
+  choose its space (for example <i>Study</i>), paste the link and press <b>Add calendar</b>.</li>
+</ol>
+<img src="../screenshots/09-calendars.png" alt="Calendars">
+<p class="caption">Settings → Calendars.</p>
+<ul>
+  <li>Every course becomes a task list in the chosen space. Long course names are shortened
+  (<i>JAVA101-25F Java Programming (Section 2)</i> becomes <i>Java Programming</i>); the full name is kept.</li>
+  <li>You can add more calendars (courses, work) with their own names and spaces.</li>
+  <li>When a task is not in the calendar any more (for example it was handed in), Monday asks
+  <b>Keep</b> or <b>Remove</b>.</li>
+  <li><b>Remove</b> next to a calendar stops reading it; the lists it brought stay.</li>
+</ul>
+<div class="warn">The calendar link opens your calendar without a password. Do not show it to anyone.
+Monday stores it encrypted and shows it only as dots.</div>
+
+<h2>10. Several accounts and your picture</h2>
+<p>Every account has its own tasks, notes, spaces, calendars, picture and settings (light or dark look,
+clock, reminders, focus lengths). To make another account, log out and press <b>New account</b> on the
+login window.</p>
+<p>Click your name at the bottom left and choose <b>Change picture…</b> to pick a photo. Monday cuts it to a
+small circle. <b>Remove picture</b> shows the first letter of your name again.</p>
+</div>
+
+<div>
+<h2>11. Backup and restore</h2>
+<img src="../screenshots/10-backup.png" alt="Backup">
+<p class="caption">Settings → Backup.</p>
+<h3>Making a backup</h3>
+<p>Open <b>Settings → Backup</b>, press <b>Make a backup</b> and choose where to save the file (for example a USB
+stick). The backup is one file with all accounts; the tasks and notes in it stay encrypted.</p>
+<h3>Restoring a backup</h3>
+<p>Press <b>Restore from a backup</b> and choose a backup file. Monday asks for confirmation, because <b>everything now in
+Monday is replaced</b> by the backup. Then it goes back to the login: log in with the password that was
+valid when the backup was made. Files that are not Monday backups are refused and change nothing.</p>
+
+<h2>12. Your data and security</h2>
+<ul>
+  <li>All data is kept in one SQLite file in <code>%USERPROFILE%\.monday</code> on your own computer.
+  Nothing is sent anywhere, except reading the calendar links you added.</li>
+  <li>Passwords are stored only as a salted PBKDF2 check value, never as text.</li>
+  <li>Task titles, notes, pictures, settings and calendar links are encrypted with AES-GCM. The key is made
+  from your password at login and kept only in memory until you log out.</li>
+  <li><b>Because of this, a forgotten password cannot be recovered</b>, and nobody can open the data
+  without it.</li>
+</ul>
+
+<h2>13. Problems and answers</h2>
+<table>
+  <tr><th>Problem</th><th>What to do</th></tr>
+  <tr><td>"Too many wrong tries"</td><td>Wait the 30 seconds that are shown, then try again.</td></tr>
+  <tr><td>I forgot my password</td><td>It cannot be recovered. Restore a backup made with a password you know, or create a new account.</td></tr>
+  <tr><td>Windows does not start the installer</td><td>See chapter 1 (unknown publisher, Smart App Control).</td></tr>
+  <tr><td>The calendar shows "Could not reach the site"</td><td>Check the internet. Monday tries again every hour; <b>Check now</b> tries at once.</td></tr>
+  <tr><td>A space cannot be deleted</td><td>The last space always stays. Make another one first.</td></tr>
+  <tr><td>I don't see my lists</td><td>Choose the <b>All</b> tab at the top, and clear the search field.</td></tr>
+</table>
+</div>
+
+</body>
+</html>
