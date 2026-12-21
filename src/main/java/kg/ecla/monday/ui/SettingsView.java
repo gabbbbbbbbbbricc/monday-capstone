@@ -26,7 +26,7 @@ class SettingsView extends VBox {
                 section("Appearance", appearance(data, windows)),
                 section("Clock", clock(data, windows)),
                 section("Reminders and starting", reminders(data, windows)),
-                section("College calendar", college(data, windows.college())),
+                section("Calendars", new CalendarSettings(data, windows.college())),
                 section("Backup", backup(windows)));
         setMaxWidth(640);
     }
@@ -153,37 +153,5 @@ class SettingsView extends VBox {
         bringIn.getStyleClass().add("soft-button");
         bringIn.setOnAction(event -> result.setText(windows.importOldMonday()));
         return new VBox(10, explanation, new HBox(8, save, restore), bringIn, result);
-    }
-
-    private static Node college(AppData data, CollegeCalendar college) {
-        Label explanation = text("In Moodle open Calendar, then Export calendar (or Import or export calendars). "
-                + "Choose all events and the longest period, press Get calendar URL and paste the link here. "
-                + "Every course becomes a task list. Monday only reads the calendar and needs no password.");
-        PasswordField link = new PasswordField(); // the link is as secret as a password
-        link.setPromptText("https://...");
-        link.setText(data.getCalendarUrl());
-        HBox.setHgrow(link, Priority.ALWAYS);
-        Button connect = new Button("Connect");
-        connect.getStyleClass().add("primary-button");
-        connect.setOnAction(event -> college.connect(link.getText()));
-        link.setOnAction(event -> college.connect(link.getText()));
-        HBox linkRow = new HBox(8, link, connect);
-        linkRow.setAlignment(Pos.CENTER_LEFT);
-
-        Label status = new Label();
-        status.setWrapText(true);
-        status.getStyleClass().add("card-text");
-        status.textProperty().bind(college.statusProperty());
-        Button sync = new Button("Check now");
-        sync.getStyleClass().add("soft-button");
-        sync.setOnAction(event -> college.sync());
-        Button disconnect = new Button("Disconnect");
-        disconnect.getStyleClass().add("soft-button");
-        disconnect.setOnAction(event -> {
-            college.disconnect();
-            link.clear();
-        });
-        return new VBox(10, explanation, linkRow, status, new HBox(8, sync, disconnect),
-                text("Don't show the link to anyone: it opens your calendar without a password."));
     }
 }

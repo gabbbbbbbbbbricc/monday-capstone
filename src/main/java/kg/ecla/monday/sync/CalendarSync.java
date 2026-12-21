@@ -1,6 +1,7 @@
 package kg.ecla.monday.sync;
 
 import kg.ecla.monday.model.AppData;
+import kg.ecla.monday.model.CalendarLink;
 import kg.ecla.monday.model.Sticker;
 import kg.ecla.monday.model.StickerType;
 import kg.ecla.monday.model.TaskItem;
@@ -26,7 +27,7 @@ import java.util.Map;
  * Brings deadlines in from a college system such as Moodle.
  *
  * Moodle can export its calendar as an "iCalendar" link: a web address that returns all deadlines
- * as text. Reading that link needs no password. Each course becomes a task list in the "Study"
+ * as text. Reading that link needs no password. Each course becomes a task list in the calendar's space
  * group, and everything in the calendar a task: assignments and quizzes (marked important), lectures
  * and other events too. Nothing is ever sent back.
  */
@@ -36,7 +37,11 @@ public final class CalendarSync {
     public record Event(String id, String title, String course, LocalDateTime dueAt, boolean deadline) {
     }
 
-    public record Result(int added, int updated) {
+    /** A task from this calendar that is not in it any more, maybe because it was handed in. */
+    public record Gone(Sticker sticker, TaskList list, TaskItem task) {
+    }
+
+    public record Result(int added, int updated, List<Gone> gone) {
     }
 
     private static final String NO_COURSE = "College";
@@ -148,8 +153,12 @@ public final class CalendarSync {
     // Putting the events into the task lists (on the JavaFX thread)
     // ---------------------------------------------------------------------
 
-    /** Adds new deadlines and moves changed ones. Tasks you finished or deleted are left alone. */
-    public static Result apply(List<Event> events, AppData data) {
+    /**
+     * Adds new deadlines of this calendar and moves changed ones. Tasks you finished or deleted are
+     * left alone. Open tasks of this calendar with a deadline still to come that are not in it any
+     * more are returned as "gone": Monday asks before removing them.
+     */
+    public static Result apply(List<Event> events, AppData data, CalendarLink calendar) {
         Map<String, TaskItem> known = new LinkedHashMap<>();
         for (Sticker sticker : data.getStickers()) {
             for (TaskList list : sticker.getTaskLists()) {
@@ -158,6 +167,8 @@ public final class CalendarSync {
                 }
             }
         }
+        java.util.Set<String> inCalendar = new java.util.HashSet<>();
+        events.forEach(event -> inCalendar.add(event.id()));
         int added = 0;
         int updated = 0;
         for (Event event : events) {
@@ -172,27 +183,79 @@ public final class CalendarSync {
                 task.setDueAt(event.dueAt());
                 task.setImportant(event.deadline());
                 task.setSourceId(event.id());
-                listFor(event.course(), data).getTasks().add(task);
+                listFor(event.course(), data, calendar).getTasks().add(task);
                 known.put(event.id(), task);
                 added++;
+            }
+        }
+        List<Gone> gone = new ArrayList<>();
+        if (!events.isEmpty()) { // an empty answer is more likely a hiccup of the site than an empty calendar
+            LocalDateTime now = LocalDateTime.now();
+            for (Sticker sticker : data.getStickers()) {
+                if (!calendar.getId().equals(sticker.getCalendarId())) {
+                    continue;
+                }
+                for (TaskList list : sticker.getTaskLists()) {
+                    for (TaskItem task : list.getTasks()) {
+                        if (!task.isDone() && !task.getSourceId().isEmpty() && !inCalendar.contains(task.getSourceId())
+                                && task.getDueAt() != null && task.getDueAt().isAfter(now)) {
+                            gone.add(new Gone(sticker, list, task));
+                        }
+                    }
+                }
             }
         }
         if (added + updated > 0) {
             data.changed();
         }
-        return new Result(added, updated);
+        return new Result(added, updated, gone);
     }
 
-    private static TaskList listFor(String course, AppData data) {
-        for (Sticker sticker : data.getStickers()) {
-            TaskList list = sticker.findList(course);
-            if (list != null) {
-                return list;
+    /**
+     * A shorter name for a course: "JAVA101-25F Java Programming (Section 2) 2026" becomes
+     * "Java Programming". Codes, terms, years and parts in brackets go; very long names are cut.
+     * The full name is kept with the list and shown on click.
+     */
+    public static String shortName(String course) {
+        String text = course.replaceAll("\\([^)]*\\)|\\[[^]]*\\]", " ");
+        List<String> words = new ArrayList<>();
+        for (String word : text.split("[\\s_]+")) {
+            boolean code = word.matches(".*\\d.*") && word.matches("[\\p{Lu}\\d.\\-/:]+[\\p{L}]?");
+            if (!word.isBlank() && !code && !word.matches("[-–—|:,]+")) {
+                words.add(word);
             }
         }
-        Sticker sticker = data.createSticker(StickerType.TASK);
-        data.renameTaskSticker(sticker, course);
-        sticker.setArea(kg.ecla.monday.model.ListArea.MOODLE); // courses go to the "Moodle" group
+        String shorter = String.join(" ", words).strip();
+        if (shorter.length() < 3) {
+            shorter = course.strip();
+        }
+        if (shorter.length() > 26) {
+            int cut = shorter.lastIndexOf(' ', 24);
+            shorter = shorter.substring(0, cut > 10 ? cut : 24).strip() + "...";
+        }
+        return shorter;
+    }
+
+    /** The list of this course from this calendar, found by the course's full name; made if new. */
+    private static TaskList listFor(String course, AppData data, CalendarLink calendar) {
+        for (Sticker sticker : data.getStickers()) {
+            for (TaskList list : sticker.getTaskLists()) {
+                boolean ours = calendar.getId().equals(sticker.getCalendarId()) || sticker.getCalendarId() == null;
+                if (ours && (course.equals(list.getCalendarName()) || list.getCalendarName() == null && course.equals(list.getName()))) {
+                    if (sticker.getCalendarId() == null && list.getCalendarName() == null && list.getTasks().stream()
+                            .noneMatch(task -> !task.getSourceId().isEmpty())) {
+                        continue; // a list of your own that only has the same name
+                    }
+                    sticker.setCalendarId(calendar.getId());
+                    list.setFullName(course);
+                    return list;
+                }
+            }
+        }
+        Sticker sticker = data.createSticker(StickerType.TASK, data.space(calendar.getSpaceId()));
+        sticker.setCalendarId(calendar.getId());
+        data.renameTaskSticker(sticker, shortName(course));
+        sticker.getSelectedList().setFullName(course);
         return sticker.getSelectedList();
     }
 }

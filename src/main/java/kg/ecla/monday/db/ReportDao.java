@@ -22,14 +22,15 @@ class ReportDao {
         this.crypto = crypto;
     }
 
-    /** Every task with the name of its list. The name is in another table, so this is a JOIN. */
+    /** Every task with the names of its list and space: four tables put together with JOIN. */
     List<TaskRecord> findTasks(Connection connection, long userId) throws SQLException, GeneralSecurityException {
         String sql = """
-                SELECT tasks.id, tasks.title, task_lists.name AS list_name, stickers.area, tasks.due_at,
+                SELECT tasks.id, tasks.title, task_lists.name AS list_name, spaces.name AS space_name, tasks.due_at,
                        tasks.important, tasks.urgent, tasks.done
                 FROM tasks
                 JOIN task_lists ON task_lists.id = tasks.list_id
                 JOIN stickers ON stickers.id = task_lists.sticker_id
+                JOIN spaces ON spaces.id = stickers.space_id
                 WHERE stickers.user_id = ?
                 ORDER BY tasks.done, tasks.due_at IS NULL, tasks.due_at, task_lists.name, tasks.position""";
         List<TaskRecord> records = new ArrayList<>();
@@ -39,7 +40,7 @@ class ReportDao {
                 while (row.next()) {
                     String dueAt = row.getString("due_at");
                     records.add(new TaskRecord(row.getString("id"), crypto.decryptText(row.getString("title")),
-                            row.getString("list_name"), kg.ecla.monday.model.ListArea.of(row.getString("area")), dueAt == null ? null : LocalDateTime.parse(dueAt),
+                            row.getString("list_name"), row.getString("space_name"), dueAt == null ? null : LocalDateTime.parse(dueAt),
                             row.getBoolean("important"), row.getBoolean("urgent"), row.getBoolean("done")));
                 }
             }

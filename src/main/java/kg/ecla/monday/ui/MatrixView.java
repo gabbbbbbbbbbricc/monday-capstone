@@ -27,9 +27,11 @@ class MatrixView extends GridPane {
     private final BoardController board;
     private Sticker draggedFrom;
     private TaskItem dragged;
+    private final java.util.function.Predicate<Sticker> shown;
 
-    MatrixView(AppData data, BoardController board, WindowManager windows) {
+    MatrixView(AppData data, BoardController board, WindowManager windows, java.util.function.Predicate<Sticker> shown) {
         super(14, 14);
+        this.shown = shown;
         this.data = data;
         this.board = board;
         this.windows = windows;
@@ -57,7 +59,7 @@ class MatrixView extends GridPane {
         box.setMaxHeight(Double.MAX_VALUE);
         GridPane.setVgrow(box, Priority.ALWAYS);
 
-        for (Sticker sticker : data.getStickers()) {
+        for (Sticker sticker : data.getStickers().stream().filter(shown).toList()) {
             for (TaskList list : sticker.getTaskLists()) {
                 for (TaskItem task : TaskRow.openTasks(list.getTasks())) {
                     if (task.isImportant() == important && task.isUrgent() == urgent) {
@@ -86,9 +88,7 @@ class MatrixView extends GridPane {
     }
 
     private TaskRow row(Sticker sticker, TaskList list, TaskItem task) {
-        Label area = new Label(list.getName());
-        area.getStyleClass().addAll("area-tag", sticker.getTheme());
-        area.setMaxWidth(110);
+        Label area = ListTag.of(sticker, list, 110, data, windows); // "..." when long: a click shows the full name
         TaskRow row = new TaskRow(task, done -> board.tickTask(sticker, list, task, done), area);
         row.hideFlags(); // the quarter already says it
         row.getStyleClass().addAll("draggable", "clickable");

@@ -48,7 +48,7 @@ class TaskTableView extends VBox {
     private static final String ALL_LISTS = "All lists";
     private static final double ROW_HEIGHT = 36;
 
-    private enum Status { ALL("All tasks"), OPEN("Open"), OVERDUE("Overdue"), DONE("Done");
+    private enum Status { ALL("All tasks"), OPEN("Not done yet"), OVERDUE("Overdue"), DONE("Done");
         private final String title;
 
         Status(String title) {
@@ -73,11 +73,9 @@ class TaskTableView extends VBox {
 
     private final TextField titleFilter = new TextField();
     private final ComboBox<String> listFilter = new ComboBox<>();
-    private static final String ALL_AREAS = "All areas";
-    /** My, Home, Study or Moodle: so personal, household, college and Moodle tasks never get mixed up. */
-    private final ComboBox<String> areaFilter = new ComboBox<>(FXCollections.observableArrayList(
-            java.util.stream.Stream.concat(java.util.stream.Stream.of(ALL_AREAS),
-                    java.util.Arrays.stream(kg.ecla.monday.model.ListArea.values()).map(kg.ecla.monday.model.ListArea::label)).toList()));
+    private static final String ALL_AREAS = "All spaces";
+    /** One space (Study, Home, ...), so different parts of life don't get mixed up. Follows the tab on top. */
+    private final ComboBox<String> areaFilter = new ComboBox<>();
     private final ComboBox<Status> statusFilter = new ComboBox<>(FXCollections.observableArrayList(Status.values()));
     private final Label count = new Label();
 
@@ -109,6 +107,7 @@ class TaskTableView extends VBox {
             return "The tasks could not be read from the database";
         }
         refreshListFilter();
+        refreshSpaceFilter();
         applyFilter();
         for (TaskRecord record : table.getItems()) {
             if (selected != null && record.id().equals(selected.id())) {
@@ -125,7 +124,11 @@ class TaskTableView extends VBox {
 
     private HBox filters() {
         titleFilter.setId("titleFilter");
-        titleFilter.setPromptText("Filter by title");
+        titleFilter.setPromptText("Type a word");
+        titleFilter.setTooltip(new javafx.scene.control.Tooltip("Shows only tasks whose title contains this"));
+        areaFilter.setTooltip(new javafx.scene.control.Tooltip("Shows only the tasks of one space"));
+        listFilter.setTooltip(new javafx.scene.control.Tooltip("Shows only the tasks of one list"));
+        statusFilter.setTooltip(new javafx.scene.control.Tooltip("All tasks, only the ones not done yet, overdue or done"));
         titleFilter.textProperty().addListener((obs, old, text) -> applyFilter());
         listFilter.setId("listFilter");
         listFilter.setValue(ALL_LISTS);
@@ -147,7 +150,10 @@ class TaskTableView extends VBox {
             fixed.setMinWidth(Region.USE_PREF_SIZE);
         }
         titleFilter.setMinWidth(90);
-        HBox row = new HBox(8, titleFilter, areaFilter, listFilter, statusFilter, clear, spacer(), count);
+        // Each filter has its name above it, so it is clear what it does; they all work together.
+        HBox row = new HBox(8, labelled("Title contains", titleFilter), labelled("Space", areaFilter),
+                labelled("List", listFilter), labelled("Show", statusFilter), labelled(" ", clear), spacer(), count);
+        row.setAlignment(Pos.BOTTOM_LEFT);
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
     }
@@ -167,10 +173,34 @@ class TaskTableView extends VBox {
                     case OVERDUE -> record.isOverdue(now);
                     case DONE -> record.done();
                 }
-                && (area == null || area.equals(ALL_AREAS) || area.equals(record.area().label())));
+                && (area == null || area.equals(ALL_AREAS) || area.equals(record.spaceName())));
         count.setText(shown.size() + " of " + records.size());
         table.setPlaceholder(placeholder(records.isEmpty() ? "No tasks yet. Add the first one below."
                 : "No task fits these filters."));
+    }
+
+    /** The tab at the top chose a space (or All): the table shows the same. */
+    void showSpace(kg.ecla.monday.model.Space space) {
+        refreshSpaceFilter();
+        areaFilter.setValue(space == null ? ALL_AREAS : space.getName());
+    }
+
+    private static VBox labelled(String caption, Region control) {
+        Label label = new Label(caption);
+        label.getStyleClass().add("filter-caption");
+        VBox box = new VBox(3, label, control);
+        HBox.setHgrow(box, control instanceof TextField ? Priority.SOMETIMES : Priority.NEVER);
+        return box;
+    }
+
+    private void refreshSpaceFilter() {
+        List<String> names = new ArrayList<>(List.of(ALL_AREAS));
+        data.getSpaces().forEach(space -> names.add(space.getName()));
+        if (!names.equals(areaFilter.getItems())) {
+            String chosen = areaFilter.getValue();
+            areaFilter.getItems().setAll(names);
+            areaFilter.setValue(names.contains(chosen) ? chosen : ALL_AREAS);
+        }
     }
 
     private void refreshListFilter() {
@@ -201,7 +231,7 @@ class TaskTableView extends VBox {
         table.setId("taskTable");
         table.getColumns().setAll(List.of(done, column("Task", 260, TaskRecord::title),
                 column("List", 120, TaskRecord::listName),
-                column("Area", 80, record -> record.area().label()), due,
+                column("Space", 80, TaskRecord::spaceName), due,
                 column("Priority", 130, TaskTableView::priority), column("Status", 90, TaskTableView::status)));
         List<Integer> narrowest = List.of(64, 120, 80, 70, 130, 90, 86);
         for (int i = 0; i < narrowest.size(); i++) {

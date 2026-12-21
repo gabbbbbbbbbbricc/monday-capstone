@@ -2113,3 +2113,55 @@
 .sort-menu {
     -fx-font-size: 11px;
 }
+
+/* ----- Spaces: tabs at the top of the page, folders in the sidebar ----- */
+
+.space-tabs {
+    -fx-padding: 0 0 2 0;
+}
+
+.space-tab {
+    -fx-padding: 5 12 5 10;
+    -fx-graphic-text-gap: 7;
+}
+
+.space-heading {
+    -fx-font-weight: bold;
+}
+
+.sidebar-kind {
+    -fx-min-width: 13;
+    -fx-min-height: 13;
+    -fx-max-width: 13;
+    -fx-max-height: 13;
+    -fx-background-color: -note-accent;
+}
+
+.sidebar-empty {
+    -fx-text-fill: -note-muted;
+    -fx-font-size: 11px;
+    -fx-padding: 2 0 6 30;
+}
+
+.sidebar-add {
+    -fx-opacity: 0.75;
+}
+
+/* The name above each filter of the task table. */
+.filter-caption {
+    -fx-font-size: 11px;
+    -fx-text-fill: -note-muted;
+}
+
+/* One calendar in Settings. */
+.calendar-row {
+    -fx-background-color: -glass;
+    -fx-background-radius: 10;
+    -fx-padding: 10 12;
+}
+
+/* The full name at the top of a list tag's mini menu. */
+.menu-heading {
+    -fx-font-weight: bold;
+    -fx-padding: 2 4;
+}

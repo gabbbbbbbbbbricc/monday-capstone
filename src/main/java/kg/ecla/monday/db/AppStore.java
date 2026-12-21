@@ -29,6 +29,8 @@ public class AppStore {
     private final SettingsDao settings;
     private final HistoryDao history = new HistoryDao();
     private final StickerDao stickers;
+    private final SpaceDao spaces = new SpaceDao();
+    private final CalendarDao calendars;
     private final PictureDao pictures;
     private final ReportDao reports;
 
@@ -37,6 +39,7 @@ public class AppStore {
         this.session = session;
         settings = new SettingsDao(session.crypto());
         stickers = new StickerDao(session.crypto());
+        calendars = new CalendarDao(session.crypto());
         reports = new ReportDao(session.crypto());
         pictures = new PictureDao(database, session.user().id(), session.crypto());
     }
@@ -56,7 +59,11 @@ public class AppStore {
             AppData data = new AppData();
             readSettings(saved, data);
             data.getHistory().addAll(history.findAll(connection, userId));
+            data.getSpaces().addAll(spaces.findAll(connection, userId));
+            data.getCalendars().addAll(calendars.findAll(connection, userId));
             data.getStickers().addAll(stickers.findAll(connection, userId));
+            data.ensureSpaces();
+            data.moveOldCalendarLink(); // from the time there was only one calendar
             pictures.loadDrawings(connection, data.getStickers());
             pictures.deleteUnused(connection, data.getStickers());
             data.markSaved();
@@ -71,7 +78,12 @@ public class AppStore {
             long userId = session.user().id();
             settings.save(connection, userId, writeSettings(data));
             history.replaceAll(connection, userId, data.getHistory());
+            // Order matters for the foreign keys: a space before what is in it, and deleting last.
+            spaces.saveAll(connection, userId, data.getSpaces());
+            calendars.saveAll(connection, userId, data.getCalendars());
             stickers.saveAll(connection, userId, data.getStickers());
+            calendars.deleteMissing(connection, userId, data.getCalendars());
+            spaces.deleteMissing(connection, userId, data.getSpaces());
             pictures.saveDrawings(connection, data.getStickers());
             connection.commit();
         } catch (SQLException | GeneralSecurityException | IOException e) {
@@ -131,7 +143,7 @@ public class AppStore {
         values.put("reminderTimes", data.getReminderTimes());
         values.put("reminderSound", String.valueOf(data.isReminderSound()));
         values.put("recentColors", data.getRecentColors());
-        values.put("calendarUrl", data.getCalendarUrl());
+        values.put("calendarUrl", ""); // calendars have their own table now
         values.put("focusMinutes", String.valueOf(data.getFocusMinutes()));
         values.put("pictureSizes", data.pictureSizesText());
         values.put("taskSort", data.getTaskSort().name());

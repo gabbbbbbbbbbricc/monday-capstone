@@ -36,7 +36,7 @@
                 <ToggleButton fx:id="sketchesButton" text="Sketches" userData="SKETCHES" toggleGroup="$pages" onAction="#onPageChosen" styleClass="nav-button"/>
                 <ToggleButton fx:id="progressButton" text="Progress" userData="PROGRESS" toggleGroup="$pages" onAction="#onPageChosen" styleClass="nav-button"/>
 
-                <!-- Everything by name: task lists, notes and sketches, each group can be folded. -->
+                <!-- Everything by space: its task lists, notes and sketches. Each space can be folded. -->
                 <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
                     <VBox fx:id="areaBox" spacing="2" styleClass="sidebar-lists"/>
                 </ScrollPane>
@@ -59,6 +59,8 @@
             <BorderPane>
                 <top>
                     <VBox styleClass="page-header" spacing="14">
+                        <!-- All, then one tab per space (Study, Home, ...), then "+". BoardController fills it. -->
+                        <HBox fx:id="spaceTabs" styleClass="space-tabs" spacing="6" alignment="CENTER_LEFT"/>
                         <HBox spacing="8" alignment="CENTER_LEFT">
                             <TextField fx:id="searchField" promptText="Search everything" styleClass="search-field"/>
                             <Region HBox.hgrow="ALWAYS"/>

@@ -2,6 +2,7 @@ package kg.ecla.monday.ui;
 
 import kg.ecla.monday.model.AppData;
 import kg.ecla.monday.model.DisplayMode;
+import kg.ecla.monday.model.Space;
 import kg.ecla.monday.model.Sticker;
 import kg.ecla.monday.model.StickerType;
 import kg.ecla.monday.db.AppStore;
@@ -307,12 +308,14 @@ public class WindowManager {
 
     /** Creates a new sticker and opens it (next to "near", or in the corner if near is null). */
     public void createSticker(StickerType type, StickerWindow near) {
-        createSticker(type, near, near == null ? kg.ecla.monday.model.ListArea.MY : near.area());
+        Space space = near != null ? data.space(near.spaceId())
+                : controller.currentSpace() != null ? controller.currentSpace() : data.getSpaces().get(0);
+        createSticker(type, near, space);
     }
 
-    /** @param area for a task list: My, Home, Study or Moodle */
-    public void createSticker(StickerType type, StickerWindow near, kg.ecla.monday.model.ListArea area) {
-        Sticker sticker = data.createSticker(type, area);
+    /** Creates a new sticker in this space and opens it. */
+    public void createSticker(StickerType type, StickerWindow near, Space space) {
+        Sticker sticker = data.createSticker(type, space);
         openEditor(sticker, near);
         editors.get(sticker).startNaming();
     }
@@ -399,6 +402,32 @@ public class WindowManager {
         return "";
     }
 
+    /**
+     * Tasks that are not in their calendar any more (handed in, or removed by the teacher).
+     * Remove: they are deleted and not brought back. Keep: they become ordinary tasks of your own.
+     */
+    void askAboutGone(kg.ecla.monday.model.CalendarLink calendar, List<kg.ecla.monday.sync.CalendarSync.Gone> gone) {
+        StringBuilder names = new StringBuilder();
+        gone.stream().limit(6).forEach(g -> names.append("\n• ").append(g.task().getText()));
+        if (gone.size() > 6) {
+            names.append("\n• and ").append(gone.size() - 6).append(" more");
+        }
+        boolean remove = Dialogs.choose(boardStage,
+                gone.size() == 1 ? "A task is not in \"" + calendar.getName() + "\" any more"
+                        : gone.size() + " tasks are not in \"" + calendar.getName() + "\" any more",
+                (gone.size() == 1 ? "Maybe you handed it in, or it was taken out. Remove it from your lists?" : "Maybe you handed them in, or they were taken out. Remove them from your lists?") + names,
+                "Keep", "Remove");
+        for (kg.ecla.monday.sync.CalendarSync.Gone g : gone) {
+            if (remove) {
+                data.deleteTasks(g.list(), List.of(g.task())); // also remembers not to bring it back
+            } else {
+                g.task().setSourceId(""); // yours now: never asked about again
+            }
+            refreshTasks(g.sticker());
+        }
+        data.changed();
+    }
+
     /** Brings in the notes and tasks of the everyday Monday on this computer, after asking. */
     String importOldMonday() {
         Path folder = OldMondayFolder.DEFAULT;
@@ -427,7 +456,7 @@ public class WindowManager {
                 }
             }
         }
-        int added = data.addFrom(old.stickers(), old.history(), old.dismissedIds(), old.calendarUrl());
+        int added = data.addFrom(old.stickers(), old.studyIds(), old.history(), old.dismissedIds(), old.calendarUrl());
         store.save(data);
         return added == 0 ? "Everything was already here." : "Brought in " + added + " notes, sketches and task lists.";
     }

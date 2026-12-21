@@ -114,8 +114,8 @@ public class StickerWindow {
         });
     }
 
-    kg.ecla.monday.model.ListArea area() {
-        return sticker.getArea();
+    String spaceId() {
+        return sticker.getSpaceId();
     }
 
     public void show() {

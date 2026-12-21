@@ -9,6 +9,8 @@ public class TaskList {
 
     private final String id;
     private String name;
+    /** For a list made from a calendar: the course's full name (the name may be shortened). */
+    private String fullName;
     private final List<TaskItem> tasks = new ArrayList<>();
 
     public TaskList(String name) {
@@ -27,6 +29,20 @@ public class TaskList {
 
     public String getName() {
         return name;
+    }
+
+    /** The full name of a calendar course, or the name itself. */
+    public String getFullName() {
+        return fullName == null ? name : fullName;
+    }
+
+    /** null if the list is not from a calendar. */
+    public String getCalendarName() {
+        return fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
     }
 
     /** Use AppData.renameTaskSticker() instead, which keeps the history in step. */

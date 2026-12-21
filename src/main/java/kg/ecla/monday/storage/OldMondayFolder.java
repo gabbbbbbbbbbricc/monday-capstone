@@ -33,8 +33,9 @@ public final class OldMondayFolder {
     public static final Path DEFAULT = Path.of(System.getProperty("user.home"), ".monday");
 
     /** What was found. Pictures are files in the folder, named as the notes name them. */
-    public record Contents(List<Sticker> stickers, List<CompletionRecord> history, Set<String> dismissedIds,
-                           String calendarUrl, Path folder) {
+    /** studyIds: the stickers that were in the "Study" group there. */
+    public record Contents(List<Sticker> stickers, Set<String> studyIds, List<CompletionRecord> history,
+                           Set<String> dismissedIds, String calendarUrl, Path folder) {
 
         public Path pictureFile(String name) {
             return folder.resolve(name);
@@ -54,14 +55,19 @@ public final class OldMondayFolder {
             file.load(reader);
         }
         List<Sticker> stickers = new ArrayList<>();
+        Set<String> studyIds = new java.util.HashSet<>();
         for (int i = 0; i < number(file, "sticker.count"); i++) {
             try {
-                stickers.add(readSticker(file, "sticker." + i + ".", folder));
+                Sticker sticker = readSticker(file, "sticker." + i + ".", folder);
+                stickers.add(sticker);
+                if (Boolean.parseBoolean(file.getProperty("sticker." + i + ".study"))) {
+                    studyIds.add(sticker.getId());
+                }
             } catch (RuntimeException e) {
                 System.err.println("Skipping damaged sticker #" + i + ": " + e.getMessage());
             }
         }
-        return new Contents(stickers, readHistory(file), readDismissed(file),
+        return new Contents(stickers, studyIds, readHistory(file), readDismissed(file),
                 file.getProperty("settings.calendarUrl", ""), folder);
     }
 
@@ -100,8 +106,6 @@ public final class OldMondayFolder {
         sticker.setTextSize(TextSize.fromName(file.getProperty(key + "textSize")));
         sticker.setFontFamily(file.getProperty(key + "font", Sticker.DEFAULT_FONT));
         sticker.setCustomTitle(file.getProperty(key + "title", ""));
-        sticker.setArea(Boolean.parseBoolean(file.getProperty(key + "study"))
-                ? kg.ecla.monday.model.ListArea.STUDY : kg.ecla.monday.model.ListArea.MY);
         sticker.setNoteText(file.getProperty(key + "note", ""));
         sticker.setNoteRich(file.getProperty(key + "rich", ""));
         for (String picture : file.getProperty(key + "pictures", "").split("\\|")) {

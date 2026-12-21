@@ -1,6 +1,5 @@
 package kg.ecla.monday.db;
 
-import kg.ecla.monday.model.ListArea;
 import kg.ecla.monday.model.DisplayMode;
 import kg.ecla.monday.model.Sticker;
 import kg.ecla.monday.model.StickerType;
@@ -55,7 +54,8 @@ class StickerDao {
     private Sticker read(ResultSet row) throws SQLException, GeneralSecurityException {
         Sticker sticker = new Sticker(row.getString("id"), StickerType.valueOf(row.getString("type")));
         sticker.setTheme(row.getString("theme"));
-        sticker.setArea(ListArea.of(row.getString("area")));
+        sticker.setSpaceId(row.getString("space_id"));
+        sticker.setCalendarId(row.getString("calendar_id"));
         sticker.setOpacity(row.getDouble("opacity"));
         sticker.setDisplayMode(DisplayMode.fromName(row.getString("display_mode"), DisplayMode.NORMAL));
         sticker.setOpen(row.getBoolean("is_open") && sticker.getDisplayMode() == DisplayMode.NORMAL);
@@ -86,7 +86,7 @@ class StickerDao {
                                                    Map<String, Sticker> stickers) throws SQLException {
         Map<String, TaskList> lists = new HashMap<>();
         String sql = """
-                SELECT task_lists.id, task_lists.sticker_id, task_lists.name
+                SELECT task_lists.id, task_lists.sticker_id, task_lists.name, task_lists.full_name
                 FROM task_lists
                 JOIN stickers ON stickers.id = task_lists.sticker_id
                 WHERE stickers.user_id = ?""";
@@ -95,6 +95,7 @@ class StickerDao {
             try (ResultSet row = query.executeQuery()) {
                 while (row.next()) {
                     TaskList list = new TaskList(row.getString("id"), row.getString("name"));
+                    list.setFullName(row.getString("full_name"));
                     stickers.get(row.getString("sticker_id")).getTaskLists().add(list);
                     lists.put(list.getId(), list);
                 }
@@ -145,12 +146,13 @@ class StickerDao {
     private void save(Connection connection, long userId, int position, Sticker sticker)
             throws SQLException, GeneralSecurityException {
         String sql = """
-                INSERT INTO stickers (id, user_id, position, type, theme, area, opacity, display_mode, is_open,
+                INSERT INTO stickers (id, user_id, position, type, theme, space_id, opacity, display_mode, is_open,
                     window_x, window_y, window_width, window_height, widget_width, widget_height,
-                    text_size, font, title, note_text, note_rich, pictures, pinned_pictures)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    text_size, font, title, note_text, note_rich, pictures, pinned_pictures, calendar_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE SET
-                    position = excluded.position, theme = excluded.theme, area = excluded.area,
+                    position = excluded.position, theme = excluded.theme, space_id = excluded.space_id,
+                    calendar_id = excluded.calendar_id,
                     opacity = excluded.opacity, display_mode = excluded.display_mode, is_open = excluded.is_open,
                     window_x = excluded.window_x, window_y = excluded.window_y,
                     window_width = excluded.window_width, window_height = excluded.window_height,
@@ -164,7 +166,7 @@ class StickerDao {
             write.setInt(3, position);
             write.setString(4, sticker.getType().name());
             write.setString(5, sticker.getTheme());
-            write.setString(6, sticker.getArea().name());
+            write.setString(6, sticker.getSpaceId());
             write.setDouble(7, sticker.getOpacity());
             write.setString(8, sticker.getDisplayMode().name());
             write.setBoolean(9, sticker.isOpen());
@@ -181,18 +183,21 @@ class StickerDao {
             write.setString(20, crypto.encryptText(sticker.getNoteRich()));
             write.setString(21, String.join("|", sticker.getPictures()));
             write.setString(22, String.join("|", sticker.getPinnedPictures()));
+            write.setString(23, sticker.getCalendarId());
             write.executeUpdate();
         }
     }
 
     private static void saveList(Connection connection, String stickerId, TaskList list) throws SQLException {
         String sql = """
-                INSERT INTO task_lists (id, sticker_id, name) VALUES (?, ?, ?)
-                ON CONFLICT (id) DO UPDATE SET sticker_id = excluded.sticker_id, name = excluded.name""";
+                INSERT INTO task_lists (id, sticker_id, name, full_name) VALUES (?, ?, ?, ?)
+                ON CONFLICT (id) DO UPDATE SET sticker_id = excluded.sticker_id, name = excluded.name,
+                    full_name = excluded.full_name""";
         try (PreparedStatement write = connection.prepareStatement(sql)) {
             write.setString(1, list.getId());
             write.setString(2, stickerId);
             write.setString(3, list.getName());
+            write.setString(4, list.getCalendarName());
             write.executeUpdate();
         }
     }

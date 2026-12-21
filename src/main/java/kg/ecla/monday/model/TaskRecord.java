@@ -2,8 +2,8 @@ package kg.ecla.monday.model;
 
 import java.time.LocalDateTime;
 
-/** One row of the task table: a task together with the name of its list, joined by the database. */
-public record TaskRecord(String id, String title, String listName, ListArea area, LocalDateTime dueAt,
+/** One row of the task table: a task with the names of its list and space, joined by the database. */
+public record TaskRecord(String id, String title, String listName, String spaceName, LocalDateTime dueAt,
                          boolean important, boolean urgent, boolean done) {
 
     public boolean isOverdue(LocalDateTime now) {

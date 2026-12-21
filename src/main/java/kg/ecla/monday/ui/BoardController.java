@@ -1,6 +1,6 @@
 package kg.ecla.monday.ui;
 
-import kg.ecla.monday.model.ListArea;
+import kg.ecla.monday.model.Space;
 import kg.ecla.monday.model.AppData;
 import kg.ecla.monday.model.Sticker;
 import kg.ecla.monday.model.StickerType;
@@ -53,7 +53,6 @@ public class BoardController {
 
     private enum Page { TODAY, MATRIX, TASKS, TABLE, FOCUS, NOTES, SKETCHES, PROGRESS, SETTINGS }
 
-    /** Which tasks Today and All tasks show: everything, only college or only the rest. */
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.ENGLISH);
 
@@ -74,6 +73,7 @@ public class BoardController {
     @FXML private ToggleButton sketchesButton;
     @FXML private ToggleButton progressButton;
     @FXML private VBox areaBox;
+    @FXML private HBox spaceTabs;
     @FXML private Button widgetsButton;
     @FXML private Button quitButton;
     @FXML private Button logoutButton;
@@ -93,11 +93,10 @@ public class BoardController {
     private Page page = Page.TODAY;
     /** The area chosen in the sidebar, or null. */
     private String area;
-    /** The sidebar groups that are unfolded. */
-    private final Set<String> openGroups = new HashSet<>(
-            java.util.Arrays.stream(ListArea.values()).map(ListArea::label).toList());
-    /** The area tab chosen above the task pages; null for All. */
-    private ListArea scope;
+    /** The ids of the spaces that are folded shut in the sidebar. */
+    private final Set<String> closedSpaces = new HashSet<>();
+    /** The space tab chosen at the top; null for All. Every page then shows only that space. */
+    private Space scope;
     private SettingsView settingsView;
     private TaskTableView tableView;
     private FocusView focusView;
@@ -160,16 +159,29 @@ public class BoardController {
     // Actions
     // ---------------------------------------------------------------------
 
-    /** Asks which area the new list is for. Moodle lists come from the college calendar. */
     @FXML
     private void onNewTask() {
+        createIn(StickerType.TASK, newAreaButton);
+    }
+
+    /** In the open space; on the "All" tab a small menu asks which space. */
+    private void createIn(StickerType type, Button button) {
+        if (scope != null) {
+            windows.createSticker(type, null, scope);
+            return;
+        }
         ContextMenu menu = new ContextMenu();
-        for (ListArea each : ListArea.values()) {
-            MenuItem item = new MenuItem(each.label() + " list");
-            item.setOnAction(event -> windows.createSticker(StickerType.TASK, null, each));
+        for (Space space : data.getSpaces()) {
+            MenuItem item = new MenuItem("In " + space.getName());
+            item.setOnAction(event -> windows.createSticker(type, null, space));
             menu.getItems().add(item);
         }
-        menu.show(newAreaButton, javafx.geometry.Side.BOTTOM, 0, 4);
+        menu.show(button, javafx.geometry.Side.BOTTOM, 0, 4);
+    }
+
+    /** The space tab that is open, or null for All. New stickers from widgets go there too. */
+    Space currentSpace() {
+        return scope;
     }
 
     /** The order of tasks chosen in the list windows; the board's cards use it too. */
@@ -184,12 +196,12 @@ public class BoardController {
 
     @FXML
     private void onNewNote() {
-        windows.createSticker(StickerType.NOTE, null);
+        createIn(StickerType.NOTE, newNoteButton);
     }
 
     @FXML
     private void onNewDrawing() {
-        windows.createSticker(StickerType.DRAWING, null);
+        createIn(StickerType.DRAWING, newSketchButton);
     }
 
     @FXML
@@ -248,6 +260,10 @@ public class BoardController {
 
     void refresh() {
         dateLabel.setText(DATE.format(LocalDate.now()));
+        if (scope != null && !data.getSpaces().contains(scope)) {
+            scope = null; // it was deleted
+        }
+        refreshTabs();
         refreshAreas();
         updateWidgetsButton();
         for (var toggle : pages.getToggles()) {
@@ -267,20 +283,22 @@ public class BoardController {
             switch (page) {
                 case TODAY -> showToday();
                 case MATRIX -> show("Priorities", "Drag a task to change how important or urgent it is",
-                        new MatrixView(data, this, windows));
+                        new MatrixView(data, this, windows, this::inScope));
                 case SETTINGS -> show("Settings", "Make Monday yours", settingsView);
                 case TASKS -> {
                     List<Sticker> lists = ofType(StickerType.TASK).stream().filter(this::inScope).toList();
                     showCards("All tasks", openText(countOpen(lists)), lists,
-                            "No task lists yet. Create one with the Task list button.");
-                    addScopeSwitch();
+                            "No task lists here yet. Create one with the Task list button.");
                 }
                 case FOCUS -> show("Focus", focusView.summary(), focusView);
-                case TABLE -> show("Task table", tableView.refresh(), tableView);
-                case NOTES -> showCards("Notes", "Thoughts worth keeping", ofType(StickerType.NOTE),
-                        "No notes yet. Create one with the Note button.");
-                case SKETCHES -> showCards("Sketches", "Doodles and diagrams", ofType(StickerType.DRAWING),
-                        "No sketches yet. Create one with the Sketch button.");
+                case TABLE -> {
+                    tableView.showSpace(scope);
+                    show("Task table", tableView.refresh(), tableView);
+                }
+                case NOTES -> showCards("Notes", "Thoughts worth keeping", inScope(StickerType.NOTE),
+                        "No notes here yet. Create one with the Note button.");
+                case SKETCHES -> showCards("Sketches", "Doodles and diagrams", inScope(StickerType.DRAWING),
+                        "No sketches here yet. Create one with the Sketch button.");
                 case PROGRESS -> {
                     statsView.refresh(new TaskStats(data));
                     show("Progress", "How the week is flowing", statsView);
@@ -370,41 +388,14 @@ public class BoardController {
 
         int urgent = groups.get("Overdue").size() + groups.get("Today").size();
         show("Today", urgent == 0 ? "Nothing is due today" : urgent + " due now", content);
-        addScopeSwitch();
     }
 
     private boolean inScope(Sticker sticker) {
-        return scope == null || sticker.getType() != StickerType.TASK || sticker.getArea() == scope;
+        return scope == null || scope.getId().equals(sticker.getSpaceId());
     }
 
-    /** Tabs above the page: All / My / Home / Study / Moodle. */
-    private void addScopeSwitch() {
-        ToggleGroup group = new ToggleGroup();
-        HBox buttons = new HBox(6);
-        buttons.getStyleClass().add("scope-switch");
-        List<ListArea> tabs = new ArrayList<>();
-        tabs.add(null); // All
-        tabs.addAll(List.of(ListArea.values()));
-        for (ListArea each : tabs) {
-            String name = each == null ? "All" : each.label();
-            ToggleButton button = new ToggleButton(name);
-            button.setId("scope" + name);
-            button.getStyleClass().add("soft-button");
-            button.setToggleGroup(group);
-            button.setSelected(each == scope);
-            button.setOnAction(event -> {
-                scope = each;
-                refresh();
-            });
-            buttons.getChildren().add(button);
-        }
-        Node content = pageScroller.getContent();
-        if (content instanceof FlowPane cards) {
-            buttons.prefWidthProperty().bind(cards.widthProperty()); // a row of its own above the cards
-        }
-        if (content instanceof Pane pane) {
-            pane.getChildren().add(0, buttons);
-        }
+    private List<Sticker> inScope(StickerType type) {
+        return ofType(type).stream().filter(this::inScope).toList();
     }
 
     private Node dueGroup(String name, List<DueTask> tasks) {
@@ -412,9 +403,7 @@ public class BoardController {
         heading.getStyleClass().add("section-title");
         VBox rows = new VBox(6, heading);
         for (DueTask due : tasks) {
-            Label areaName = new Label(due.list().getName());
-            areaName.getStyleClass().add("area-tag");
-            areaName.setMinWidth(Region.USE_PREF_SIZE);
+            Label areaName = ListTag.of(due.sticker(), due.list(), 160, data, windows);
             TaskRow row = new TaskRow(due.task(),
                     done -> tickTask(due.sticker(), due.list(), due.task(), done), areaName);
             row.getStyleClass().addAll("due-row", due.sticker().getTheme());
@@ -424,87 +413,214 @@ public class BoardController {
         return rows;
     }
 
-    /** The sidebar's three groups: task lists, notes and sketches. */
+    // ---------------------------------------------------------------------
+    // Spaces: tabs at the top, folders in the sidebar
+    // ---------------------------------------------------------------------
+
+    /** "All", one tab per space, and "+" for a new space. Right-click a tab to rename or delete it. */
+    private void refreshTabs() {
+        spaceTabs.getChildren().clear();
+        ToggleGroup group = new ToggleGroup();
+        spaceTabs.getChildren().add(tab("All", null, group));
+        for (Space space : data.getSpaces()) {
+            ToggleButton tab = tab(space.getName(), space, group);
+            tab.setContextMenu(spaceMenu(space));
+            spaceTabs.getChildren().add(tab);
+        }
+        Button add = new Button();
+        add.setId("newSpaceButton");
+        add.getStyleClass().addAll("soft-button", "space-tab");
+        Icons.apply(add, "icon-plus", "New space, for example Work or Courses");
+        add.setOnAction(event -> newSpace());
+        spaceTabs.getChildren().add(add);
+    }
+
+    private ToggleButton tab(String name, Space space, ToggleGroup group) {
+        ToggleButton tab = new ToggleButton(name);
+        tab.setId(space == null ? "spaceAll" : "space-" + space.getId());
+        tab.getStyleClass().addAll("soft-button", "space-tab");
+        if (space != null) {
+            Region dot = new Region();
+            dot.getStyleClass().addAll("area-dot", space.getColor());
+            tab.setGraphic(dot);
+        }
+        tab.setToggleGroup(group);
+        tab.setSelected(scope == space);
+        tab.setOnAction(event -> openSpace(space));
+        return tab;
+    }
+
+    /** Shows only this space everywhere (null: everything), and unfolds it in the sidebar. */
+    void openSpace(Space space) {
+        scope = space;
+        if (space != null) {
+            closedSpaces.remove(space.getId());
+        }
+        area = null;
+        searchField.clear();
+        refresh();
+    }
+
+    private void newSpace() {
+        String name = Dialogs.ask(root.getScene().getWindow(), "New space",
+                "A space keeps its own task lists, notes, sketches and calendars, for example Work or Courses.",
+                "", "Create", this::spaceNameProblem);
+        if (name != null) {
+            openSpace(data.addSpace(name));
+        }
+    }
+
+    private String spaceNameProblem(String name) {
+        return name.isEmpty() ? "Give the space a name."
+                : data.spaceNamed(name) != null ? "There is a space called \"" + name + "\" already." : null;
+    }
+
+    private ContextMenu spaceMenu(Space space) {
+        MenuItem rename = new MenuItem("Rename...");
+        rename.setOnAction(event -> {
+            String name = Dialogs.ask(root.getScene().getWindow(), "Rename \"" + space.getName() + "\"", "",
+                    space.getName(), "Rename", text -> text.equalsIgnoreCase(space.getName()) ? null : spaceNameProblem(text));
+            if (name != null) {
+                data.renameSpace(space, name);
+            }
+        });
+        ContextMenu colors = new ContextMenu();
+        javafx.scene.control.Menu color = new javafx.scene.control.Menu("Colour");
+        for (String theme : Sticker.THEMES.subList(0, 9)) {
+            Region dot = new Region();
+            dot.getStyleClass().addAll("area-dot", theme);
+            MenuItem item = new MenuItem("", dot);
+            item.setOnAction(event -> {
+                space.setColor(theme);
+                data.changed();
+            });
+            color.getItems().add(item);
+        }
+        MenuItem delete = new MenuItem("Delete...");
+        delete.setDisable(data.getSpaces().size() < 2);
+        delete.setOnAction(event -> deleteSpace(space));
+        return new ContextMenu(rename, color, new javafx.scene.control.SeparatorMenuItem(), delete);
+    }
+
+    /** Nothing is lost: what is in the space moves to the space that is chosen. */
+    private void deleteSpace(Space space) {
+        List<Space> others = data.getSpaces().stream().filter(other -> other != space).toList();
+        long items = data.getStickers().stream().filter(s -> space.getId().equals(s.getSpaceId())).count();
+        Space moveTo = Dialogs.pick(root.getScene().getWindow(), "Delete \"" + space.getName() + "\"?",
+                items == 0 ? "The space is empty. Its calendars, if any, move to the space you choose."
+                        : "Its " + items + (items == 1 ? " list, note or sketch moves" : " lists, notes and sketches move")
+                        + " to the space you choose. Nothing is deleted.", others, "Delete space");
+        if (moveTo != null) {
+            data.deleteSpace(space, moveTo);
+        }
+    }
+
+    /** The sidebar: one folder per space with its task lists, notes and sketches. */
     private void refreshAreas() {
         if (area != null && !data.allListNames().contains(area)) {
             area = null; // it was renamed or deleted
         }
         areaBox.getChildren().clear();
-
-        // Task lists in four groups: My, Home, Study and Moodle.
-        java.util.Map<ListArea, List<Node>> groups = new java.util.EnumMap<>(ListArea.class);
-        for (ListArea each : ListArea.values()) {
-            groups.put(each, new ArrayList<>());
-        }
-        for (String name : data.allListNames()) {
-            List<Sticker> stickers = ofType(StickerType.TASK).stream()
-                    .filter(s -> s.findList(name) != null).toList();
-            ToggleButton button = sidebarItem(name, stickers.get(0), String.valueOf(countOpen(stickers)));
-            button.setSelected(name.equals(area));
-            button.setOnAction(event -> {
-                area = name;
-                searchField.clear();
-                refresh();
-            });
-            ListArea now = stickers.get(0).getArea();
-            ContextMenu moveMenu = new ContextMenu();
-            for (ListArea other : ListArea.values()) {
-                if (other != now) {
-                    MenuItem move = new MenuItem("Move to " + other.label());
-                    move.setOnAction(event -> {
-                        stickers.forEach(sticker -> sticker.setArea(other));
-                        data.changed();
+        for (Space space : data.getSpaces()) {
+            if (scope != null && scope != space) {
+                continue; // the tab at the top shows one space only
+            }
+            List<Node> items = new ArrayList<>();
+            List<Sticker> here = data.getStickers().stream().filter(s -> space.getId().equals(s.getSpaceId())).toList();
+            for (String name : data.allListNames()) {
+                List<Sticker> stickers = here.stream()
+                        .filter(s -> s.getType() == StickerType.TASK && s.findList(name) != null).toList();
+                if (stickers.isEmpty()) {
+                    continue;
+                }
+                ToggleButton button = sidebarItem(name, stickers.get(0), String.valueOf(countOpen(stickers)), "icon-check");
+                button.setSelected(name.equals(area));
+                button.setOnAction(event -> {
+                    area = name;
+                    searchField.clear();
+                    refresh();
+                });
+                TaskList list = stickers.get(0).findList(name);
+                button.setTooltip(new javafx.scene.control.Tooltip(list.getFullName()));
+                button.setContextMenu(itemMenu(stickers, list));
+                items.add(button);
+            }
+            for (StickerType type : List.of(StickerType.NOTE, StickerType.DRAWING)) {
+                for (Sticker sticker : here.stream().filter(s -> s.getType() == type).toList()) {
+                    ToggleButton button = sidebarItem(sticker.getTitle(), sticker, "",
+                            type == StickerType.NOTE ? "icon-note" : "icon-brush");
+                    button.setOnAction(event -> {
+                        button.setSelected(false);
+                        windows.showSticker(sticker);
                     });
-                    moveMenu.getItems().add(move);
+                    button.setContextMenu(itemMenu(List.of(sticker), null));
+                    items.add(button);
                 }
             }
-            button.setContextMenu(moveMenu);
-            groups.get(now).add(button);
+            addFolder(space, items);
         }
-        groups.forEach((each, items) -> addGroup(each.label(), items));
-        addGroup("Notes", stickerItems(StickerType.NOTE));
-        addGroup("Sketches", stickerItems(StickerType.DRAWING));
+        Button add = new Button("New space");
+        add.getStyleClass().addAll("nav-button", "sidebar-add");
+        Icons.add(add, "icon-plus");
+        add.setMaxWidth(Double.MAX_VALUE);
+        add.setOnAction(event -> newSpace());
+        areaBox.getChildren().add(add);
     }
 
-    /** Notes and sketches open right from the sidebar. */
-    private List<Node> stickerItems(StickerType type) {
-        List<Node> items = new ArrayList<>();
-        for (Sticker sticker : ofType(type)) {
-            ToggleButton button = sidebarItem(sticker.getTitle(), sticker, "");
-            button.setOnAction(event -> {
-                button.setSelected(false);
-                windows.showSticker(sticker);
-            });
-            items.add(button);
+    /** Right-click on a list, note or sketch: move it to another space (and rename a list). */
+    private ContextMenu itemMenu(List<Sticker> stickers, TaskList list) {
+        ContextMenu menu = new ContextMenu();
+        if (list != null) {
+            menu.getItems().addAll(ListTag.menu(stickers.get(0), list, areaBox, data, windows).getItems().subList(1, 4));
+            menu.getItems().add(new javafx.scene.control.SeparatorMenuItem());
         }
-        return items;
-    }
-
-    private void addGroup(String name, List<Node> items) {
-        if (items.isEmpty()) {
-            return;
-        }
-        String key = name;
-        boolean open = openGroups.contains(key);
-        Button heading = new Button(name + " (" + items.size() + ")");
-        Icons.add(heading, open ? "icon-open-group" : "icon-closed-group");
-        heading.getStyleClass().add("sidebar-heading");
-        heading.setMaxWidth(Double.MAX_VALUE);
-        heading.setOnAction(event -> {
-            if (!openGroups.remove(key)) {
-                openGroups.add(key);
+        String now = stickers.get(0).getSpaceId();
+        for (Space other : data.getSpaces()) {
+            if (!other.getId().equals(now)) {
+                MenuItem move = new MenuItem("Move to " + other.getName());
+                move.setOnAction(event -> {
+                    stickers.forEach(sticker -> sticker.setSpaceId(other.getId()));
+                    data.changed();
+                });
+                menu.getItems().add(move);
             }
-            refreshAreas();
+        }
+        return menu;
+    }
+
+    /** A space's heading: a click opens that space's tab; a click on the open space folds it. */
+    private void addFolder(Space space, List<Node> items) {
+        boolean open = !closedSpaces.contains(space.getId());
+        Button heading = new Button(space.getName() + " (" + items.size() + ")");
+        heading.setId("folder-" + space.getId());
+        Icons.add(heading, open ? "icon-open-group" : "icon-closed-group");
+        heading.getStyleClass().addAll("sidebar-heading", "space-heading", space.getColor());
+        heading.setMaxWidth(Double.MAX_VALUE);
+        heading.setContextMenu(spaceMenu(space));
+        heading.setOnAction(event -> {
+            if (scope != space) {
+                openSpace(space);
+            } else if (!closedSpaces.remove(space.getId())) {
+                closedSpaces.add(space.getId());
+                refreshAreas();
+            } else {
+                refreshAreas();
+            }
         });
         areaBox.getChildren().add(heading);
         if (open) {
+            if (items.isEmpty()) {
+                Label empty = new Label("Empty for now");
+                empty.getStyleClass().add("sidebar-empty");
+                areaBox.getChildren().add(empty);
+            }
             areaBox.getChildren().addAll(items);
         }
     }
 
-    private ToggleButton sidebarItem(String name, Sticker sticker, String countText) {
+    private ToggleButton sidebarItem(String name, Sticker sticker, String countText, String iconClass) {
         Region dot = new Region();
-        dot.getStyleClass().addAll("area-dot", sticker.getTheme());
+        dot.getStyleClass().addAll("icon", "sidebar-kind", iconClass, sticker.getTheme());
         Label label = new Label(name);
         label.setMinWidth(0);
         Region spacer = new Region();

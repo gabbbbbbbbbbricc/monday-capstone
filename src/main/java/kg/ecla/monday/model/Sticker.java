@@ -57,8 +57,10 @@ public class Sticker {
     private double windowWidth = DEFAULT_WINDOW_WIDTH;
     private double windowHeight = DEFAULT_WINDOW_HEIGHT;
     private boolean open = false;  // true while its full editor window is open (NORMAL mode only)
-    /** Which area a task list is in: My, Home, Study or Moodle. */
-    private ListArea area = ListArea.MY;
+    /** The space (Study, Home, ...) this sticker is in. */
+    private String spaceId;
+    /** For a task list made from a calendar: that calendar, else null. */
+    private String calendarId;
 
     // --- Content ---
     private TextSize textSize = TextSize.MEDIUM;
@@ -161,12 +163,20 @@ public class Sticker {
         this.windowHeight = Math.max(MIN_WINDOW_HEIGHT, height);
     }
 
-    public ListArea getArea() {
-        return area;
+    public String getSpaceId() {
+        return spaceId;
     }
 
-    public void setArea(ListArea area) {
-        this.area = area == null ? ListArea.MY : area;
+    public void setSpaceId(String spaceId) {
+        this.spaceId = spaceId;
+    }
+
+    public String getCalendarId() {
+        return calendarId;
+    }
+
+    public void setCalendarId(String calendarId) {
+        this.calendarId = calendarId;
     }
 
     public boolean isOpen() {
