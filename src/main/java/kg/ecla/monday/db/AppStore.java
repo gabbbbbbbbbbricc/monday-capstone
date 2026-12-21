@@ -115,6 +115,14 @@ public class AppStore {
         session.crypto().forget();
     }
 
+    private static int number(String text, int fallback) {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            return fallback; // missing (saved by an older version) or damaged
+        }
+    }
+
     private static Map<String, String> writeSettings(AppData data) {
         Map<String, String> values = new HashMap<>();
         values.put("lightMode", String.valueOf(data.isLightMode()));
@@ -124,6 +132,9 @@ public class AppStore {
         values.put("reminderSound", String.valueOf(data.isReminderSound()));
         values.put("recentColors", data.getRecentColors());
         values.put("calendarUrl", data.getCalendarUrl());
+        values.put("focusMinutes", String.valueOf(data.getFocusMinutes()));
+        values.put("pictureSizes", data.pictureSizesText());
+        values.put("restMinutes", String.valueOf(data.getRestMinutes()));
         values.put("dismissedIds", String.join("\n", data.getDismissedIds()));
         return values;
     }
@@ -136,6 +147,9 @@ public class AppStore {
         data.setReminderSound(!"false".equals(values.get("reminderSound")));
         data.setRecentColors(values.getOrDefault("recentColors", ""));
         data.setCalendarUrl(values.getOrDefault("calendarUrl", ""));
+        data.setFocusMinutes(number(values.get("focusMinutes"), 25));
+        data.readPictureSizes(values.getOrDefault("pictureSizes", ""));
+        data.setRestMinutes(number(values.get("restMinutes"), 5));
         values.getOrDefault("dismissedIds", "").lines().forEach(data.getDismissedIds()::add);
     }
 }

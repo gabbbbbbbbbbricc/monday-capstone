@@ -25,7 +25,7 @@ class ReportDao {
     /** Every task with the name of its list. The name is in another table, so this is a JOIN. */
     List<TaskRecord> findTasks(Connection connection, long userId) throws SQLException, GeneralSecurityException {
         String sql = """
-                SELECT tasks.id, tasks.title, task_lists.name AS list_name, tasks.due_at,
+                SELECT tasks.id, tasks.title, task_lists.name AS list_name, stickers.study, tasks.due_at,
                        tasks.important, tasks.urgent, tasks.done
                 FROM tasks
                 JOIN task_lists ON task_lists.id = tasks.list_id
@@ -39,7 +39,7 @@ class ReportDao {
                 while (row.next()) {
                     String dueAt = row.getString("due_at");
                     records.add(new TaskRecord(row.getString("id"), crypto.decryptText(row.getString("title")),
-                            row.getString("list_name"), dueAt == null ? null : LocalDateTime.parse(dueAt),
+                            row.getString("list_name"), row.getBoolean("study"), dueAt == null ? null : LocalDateTime.parse(dueAt),
                             row.getBoolean("important"), row.getBoolean("urgent"), row.getBoolean("done")));
                 }
             }

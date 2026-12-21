@@ -114,6 +114,10 @@ public class StickerWindow {
         });
     }
 
+    boolean isStudy() {
+        return sticker.isStudy();
+    }
+
     public void show() {
         stage.show();
         contentArea.requestFocus(); // not the name, or typing would replace it

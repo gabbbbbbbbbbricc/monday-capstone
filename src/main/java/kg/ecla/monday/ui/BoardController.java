@@ -50,10 +50,10 @@ import java.util.Set;
  */
 public class BoardController {
 
-    private enum Page { TODAY, MATRIX, TASKS, TABLE, NOTES, SKETCHES, PROGRESS, SETTINGS }
+    private enum Page { TODAY, MATRIX, TASKS, TABLE, FOCUS, NOTES, SKETCHES, PROGRESS, SETTINGS }
 
     /** Which tasks Today and All tasks show: everything, only college or only the rest. */
-    private enum Scope { ALL, STUDY, LIFE }
+    private enum Scope { ALL, STUDY, HOME }
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.ENGLISH);
 
@@ -69,6 +69,7 @@ public class BoardController {
     @FXML private ToggleButton settingsButton;
     @FXML private ToggleButton tasksButton;
     @FXML private ToggleButton tableButton;
+    @FXML private ToggleButton focusButton;
     @FXML private ToggleButton notesButton;
     @FXML private ToggleButton sketchesButton;
     @FXML private ToggleButton progressButton;
@@ -93,12 +94,13 @@ public class BoardController {
     /** The area chosen in the sidebar, or null. */
     private String area;
     /** The sidebar groups that are unfolded. */
-    private final Set<String> openGroups = new HashSet<>(Set.of(STUDY, LIFE));
+    private final Set<String> openGroups = new HashSet<>(Set.of(STUDY, HOME));
     private static final String STUDY = "Study";
-    private static final String LIFE = "Life";
+    private static final String HOME = "Home";
     private Scope scope = Scope.ALL;
     private SettingsView settingsView;
     private TaskTableView tableView;
+    private FocusView focusView;
 
     /**
      * Typing in a sticker changes the data on every key press. Instead of redrawing the board
@@ -113,6 +115,7 @@ public class BoardController {
 
         settingsView = new SettingsView(data, windows);
         tableView = new TaskTableView(data, windows.store(), this, windows);
+        focusView = new FocusView(data, windows);
         root.getChildren().add(0, ocean);
         root.getChildren().add(undoBar);
         StackPane.setAlignment(undoBar, Pos.BOTTOM_CENTER);
@@ -123,6 +126,7 @@ public class BoardController {
         Icons.add(settingsButton, "icon-settings");
         Icons.add(tasksButton, "icon-check");
         Icons.add(tableButton, "icon-table");
+        Icons.add(focusButton, "icon-timer");
         Icons.add(notesButton, "icon-note");
         Icons.add(sketchesButton, "icon-brush");
         Icons.add(progressButton, "icon-chart");
@@ -156,9 +160,19 @@ public class BoardController {
     // Actions
     // ---------------------------------------------------------------------
 
+    /** Asks: a list for study, or one for home? */
     @FXML
     private void onNewTask() {
-        windows.createSticker(StickerType.TASK, null);
+        MenuItem study = new MenuItem("Study list");
+        study.setOnAction(event -> windows.createSticker(StickerType.TASK, null, true));
+        MenuItem home = new MenuItem("Home list");
+        home.setOnAction(event -> windows.createSticker(StickerType.TASK, null, false));
+        new ContextMenu(study, home).show(newAreaButton, javafx.geometry.Side.BOTTOM, 0, 4);
+    }
+
+    /** At logout: the Focus page's timer must not keep counting. */
+    void stopTimers() {
+        focusView.stop();
     }
 
     @FXML
@@ -254,6 +268,7 @@ public class BoardController {
                             "No task lists yet. Create one with the Task list button.");
                     addScopeSwitch();
                 }
+                case FOCUS -> show("Focus", focusView.summary(), focusView);
                 case TABLE -> show("Task table", tableView.refresh(), tableView);
                 case NOTES -> showCards("Notes", "Thoughts worth keeping", ofType(StickerType.NOTE),
                         "No notes yet. Create one with the Note button.");
@@ -355,11 +370,8 @@ public class BoardController {
         return scope == Scope.ALL || sticker.getType() != StickerType.TASK || sticker.isStudy() == (scope == Scope.STUDY);
     }
 
-    /** All / Study / Life above the page, shown only when there are study lists at all. */
+    /** All / Study / Home above the page. */
     private void addScopeSwitch() {
-        if (ofType(StickerType.TASK).stream().noneMatch(Sticker::isStudy)) {
-            return;
-        }
         ToggleGroup group = new ToggleGroup();
         HBox buttons = new HBox(6);
         buttons.getStyleClass().add("scope-switch");
@@ -409,7 +421,7 @@ public class BoardController {
         }
         areaBox.getChildren().clear();
 
-        // Task lists in two groups: college courses ("Study") and everything else ("Life").
+        // Task lists in two groups: college ("Study") and everything else ("Home").
         List<Node> study = new ArrayList<>();
         List<Node> life = new ArrayList<>();
         for (String name : data.allListNames()) {
@@ -423,7 +435,7 @@ public class BoardController {
                 refresh();
             });
             boolean isStudy = stickers.get(0).isStudy();
-            MenuItem move = new MenuItem(isStudy ? "Move to Life" : "Move to Study");
+            MenuItem move = new MenuItem(isStudy ? "Move to Home" : "Move to Study");
             move.setOnAction(event -> {
                 stickers.forEach(sticker -> sticker.setStudy(!isStudy));
                 data.changed();
@@ -432,7 +444,7 @@ public class BoardController {
             (isStudy ? study : life).add(button);
         }
         addGroup(STUDY, study);
-        addGroup(study.isEmpty() ? "Task lists" : LIFE, life);
+        addGroup(HOME, life);
         addGroup("Notes", stickerItems(StickerType.NOTE));
         addGroup("Sketches", stickerItems(StickerType.DRAWING));
     }
@@ -455,7 +467,7 @@ public class BoardController {
         if (items.isEmpty()) {
             return;
         }
-        String key = name.equals("Task lists") ? LIFE : name;
+        String key = name;
         boolean open = openGroups.contains(key);
         Button heading = new Button(name + " (" + items.size() + ")");
         Icons.add(heading, open ? "icon-open-group" : "icon-closed-group");

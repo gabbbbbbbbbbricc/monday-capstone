@@ -41,6 +41,69 @@ public class AppData {
     private boolean reminderSound = true;
     /** The last colours used in sketches, newest first, as "#rrggbbaa" separated by commas. */
     private String recentColors = "";
+    public static final int MAX_FOCUS_MINUTES = 180;
+    public static final int MAX_REST_MINUTES = 60;
+    private int focusMinutes = 25;
+    /** Pictures in notes that were stretched by hand: name -> {width, height} in pixels. */
+    private final java.util.Map<String, double[]> pictureSizes = new java.util.HashMap<>();
+
+    /** The size a picture was stretched to, or null if it was never stretched. */
+    public double[] getPictureSize(String picture) {
+        return pictureSizes.get(picture);
+    }
+
+    /** null puts the picture back to its own size. */
+    public void setPictureSize(String picture, double[] size) {
+        if (size == null) {
+            pictureSizes.remove(picture);
+        } else {
+            pictureSizes.put(picture, size);
+        }
+        markUnsaved();
+    }
+
+    /** For saving: "name=width,height;..." */
+    public String pictureSizesText() {
+        StringBuilder text = new StringBuilder();
+        pictureSizes.forEach((name, size) -> text.append(name).append('=')
+                .append(Math.round(size[0])).append(',').append(Math.round(size[1])).append(';'));
+        return text.toString();
+    }
+
+    /** Reads what pictureSizesText() wrote. Anything that does not fit is skipped. */
+    public void readPictureSizes(String text) {
+        pictureSizes.clear();
+        for (String entry : text.split(";")) {
+            String[] parts = entry.split("[=,]");
+            try {
+                if (parts.length == 3) {
+                    pictureSizes.put(parts[0], new double[] {Double.parseDouble(parts[1]), Double.parseDouble(parts[2])});
+                }
+            } catch (NumberFormatException e) {
+                // damaged entry: the picture keeps its own size
+            }
+        }
+    }
+    private int restMinutes = 5;
+
+    public int getFocusMinutes() {
+        return focusMinutes;
+    }
+
+    /** Kept between 1 and MAX_FOCUS_MINUTES, whatever is passed. */
+    public void setFocusMinutes(int minutes) {
+        this.focusMinutes = Math.max(1, Math.min(MAX_FOCUS_MINUTES, minutes));
+        markUnsaved();
+    }
+
+    public int getRestMinutes() {
+        return restMinutes;
+    }
+
+    public void setRestMinutes(int minutes) {
+        this.restMinutes = Math.max(1, Math.min(MAX_REST_MINUTES, minutes));
+        markUnsaved();
+    }
 
 
     public List<Sticker> getStickers() {
@@ -165,7 +228,13 @@ public class AppData {
 
     /** Creates, adds and returns a new empty sticker. */
     public Sticker createSticker(StickerType type) {
+        return createSticker(type, false);
+    }
+
+    /** @param study for a task list: true for Study, false for Home */
+    public Sticker createSticker(StickerType type, boolean study) {
         Sticker sticker = new Sticker(newId(), type);
+        sticker.setStudy(study);
         if (type == StickerType.TASK) {
             sticker.addList(DEFAULT_LIST);
             sticker.setTheme(nextTaskTheme());

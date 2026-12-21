@@ -48,7 +48,8 @@ class TaskTableView extends VBox {
     private static final String ALL_LISTS = "All lists";
     private static final double ROW_HEIGHT = 36;
 
-    private enum Status { ALL("All tasks"), OPEN("Open"), OVERDUE("Overdue"), DONE("Done");
+    private enum Status { ALL("All tasks"), OPEN("Open"), OVERDUE("Overdue"), DONE("Done"),
+        STUDY("Study only"), HOME("Home only");
         private final String title;
 
         Status(String title) {
@@ -156,6 +157,8 @@ class TaskTableView extends VBox {
                     case OPEN -> !record.done();
                     case OVERDUE -> record.isOverdue(now);
                     case DONE -> record.done();
+                    case STUDY -> record.study();
+                    case HOME -> !record.study();
                 });
         count.setText(shown.size() + " of " + records.size());
         table.setPlaceholder(placeholder(records.isEmpty() ? "No tasks yet. Add the first one below."
@@ -189,9 +192,10 @@ class TaskTableView extends VBox {
         });
         table.setId("taskTable");
         table.getColumns().setAll(List.of(done, column("Task", 260, TaskRecord::title),
-                column("List", 120, TaskRecord::listName), due,
+                column("List", 120, TaskRecord::listName),
+                column("Area", 80, record -> record.study() ? "Study" : "Home"), due,
                 column("Priority", 130, TaskTableView::priority), column("Status", 90, TaskTableView::status)));
-        List<Integer> narrowest = List.of(64, 120, 80, 130, 90, 86);
+        List<Integer> narrowest = List.of(64, 120, 80, 70, 130, 90, 86);
         for (int i = 0; i < narrowest.size(); i++) {
             table.getColumns().get(i).setMinWidth(narrowest.get(i));
         }

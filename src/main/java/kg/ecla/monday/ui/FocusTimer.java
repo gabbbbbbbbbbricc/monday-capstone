@@ -12,11 +12,8 @@ import javafx.util.Duration;
 
 import java.time.Instant;
 
-/** A bar inside a widget that counts 25 minutes of work, then 5 of rest, and so on until stopped. */
+/** A bar inside a widget that counts the focus time, then the break, and so on until stopped (lengths from Settings). */
 class FocusTimer extends HBox {
-
-    private static final java.time.Duration WORK = java.time.Duration.ofMinutes(25);
-    private static final java.time.Duration REST = java.time.Duration.ofMinutes(5);
 
     private final WindowManager windows;
     private final Label phaseLabel = new Label();
@@ -66,7 +63,7 @@ class FocusTimer extends HBox {
     private void start(boolean working) {
         this.working = working;
         paused = null;
-        end = Instant.now().plus(working ? WORK : REST);
+        end = Instant.now().plus(java.time.Duration.ofMinutes(working ? windows.focusMinutes() : windows.restMinutes()));
         phaseLabel.setText(working ? "Focus" : "Rest");
         pauseButton.setText("Pause");
         setVisible(true);
@@ -94,7 +91,8 @@ class FocusTimer extends HBox {
             boolean finishedWork = working;
             start(!working);
             windows.notify(finishedWork ? "Time to come up for air" : "Back to the deep",
-                    finishedWork ? "25 minutes done. Rest for 5." : "The break is over. 25 minutes of focus.");
+                    finishedWork ? "Focus done. Rest for " + windows.restMinutes() + " min."
+                            : "The break is over. " + windows.focusMinutes() + " min of focus.");
             return;
         }
         timeLabel.setText(String.format("%02d:%02d", seconds / 60, seconds % 60));

@@ -81,6 +81,14 @@ public class WindowManager {
         return store;
     }
 
+    int focusMinutes() {
+        return data.getFocusMinutes();
+    }
+
+    int restMinutes() {
+        return data.getRestMinutes();
+    }
+
     PictureStore pictures() {
         return store.pictures();
     }
@@ -299,7 +307,12 @@ public class WindowManager {
 
     /** Creates a new sticker and opens it (next to "near", or in the corner if near is null). */
     public void createSticker(StickerType type, StickerWindow near) {
-        Sticker sticker = data.createSticker(type);
+        createSticker(type, near, near != null && near.isStudy());
+    }
+
+    /** @param study for a task list: true for Study, false for Home */
+    public void createSticker(StickerType type, StickerWindow near, boolean study) {
+        Sticker sticker = data.createSticker(type, study);
         openEditor(sticker, near);
         editors.get(sticker).startNaming();
     }
@@ -434,6 +447,7 @@ public class WindowManager {
     /** Closes every window and stops every timer, so nothing of the user stays behind. */
     private void closeEverything() {
         quitting = true;
+        controller.stopTimers();
         autoSave.stop();
         reminders.stop();
         college.stop();

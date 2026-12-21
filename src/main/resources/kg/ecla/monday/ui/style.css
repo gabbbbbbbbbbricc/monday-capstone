@@ -2039,3 +2039,72 @@
     -fx-text-fill: -note-text;
     -fx-padding: 7 11 7 11;
 }
+
+/* ----- Focus page ----- */
+
+.focus-track {
+    -fx-fill: transparent;
+    -fx-stroke: -glass-strong;
+    -fx-stroke-width: 10;
+}
+
+.focus-progress {
+    -fx-fill: transparent;
+    -fx-stroke: -note-accent;
+    -fx-stroke-width: 10;
+    -fx-stroke-line-cap: round;
+}
+
+.focus-progress.resting {
+    -fx-stroke: #86c98f;
+}
+
+.focus-big-time {
+    -fx-font-family: "Segoe UI Light";
+    -fx-font-size: 64px;
+    -fx-text-fill: -note-text;
+}
+
+.focus-page .spinner {
+    -fx-background-color: -fx-control-inner-background;
+    -fx-background-radius: 8;
+    -fx-border-color: -note-border;
+    -fx-border-radius: 8;
+}
+
+.focus-page .spinner .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.focus-page .spinner .increment-arrow-button, .focus-page .spinner .decrement-arrow-button {
+    -fx-background-color: transparent;
+}
+
+.focus-page .spinner .increment-arrow, .focus-page .spinner .decrement-arrow {
+    -fx-background-color: -note-muted;
+}
+
+/* The corner to stretch a picture in a note. */
+.picture-stretch {
+    -fx-min-width: 14;
+    -fx-min-height: 14;
+    -fx-max-width: 14;
+    -fx-max-height: 14;
+    -fx-background-color: rgba(255, 255, 255, 0.85);
+    -fx-border-color: -note-accent;
+    -fx-border-width: 2;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+    -fx-opacity: 0.35;
+}
+
+.note-picture:hover .picture-stretch {
+    -fx-opacity: 1;
+}
+
+/* The size of the text is shown on its button; it is coloured when it is not the normal size. */
+.size-menu:changed {
+    -fx-text-fill: -note-accent;
+    -fx-border-color: -note-accent;
+}

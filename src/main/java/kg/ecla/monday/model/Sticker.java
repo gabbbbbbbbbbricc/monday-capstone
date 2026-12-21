@@ -57,7 +57,7 @@ public class Sticker {
     private double windowWidth = DEFAULT_WINDOW_WIDTH;
     private double windowHeight = DEFAULT_WINDOW_HEIGHT;
     private boolean open = false;  // true while its full editor window is open (NORMAL mode only)
-    /** Task lists for college (from Moodle, or moved there) are "Study"; the rest are "Life". */
+    /** Task lists for college (from Moodle, or moved there) are "Study"; the rest are "Home". */
     private boolean study = false;
 
     // --- Content ---

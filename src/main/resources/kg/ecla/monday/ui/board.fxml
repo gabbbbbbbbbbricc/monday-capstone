@@ -31,6 +31,7 @@
                 <ToggleButton fx:id="matrixButton" text="Priorities" userData="MATRIX" toggleGroup="$pages" onAction="#onPageChosen" styleClass="nav-button"/>
                 <ToggleButton fx:id="tasksButton" text="All tasks" userData="TASKS" toggleGroup="$pages" onAction="#onPageChosen" styleClass="nav-button"/>
                 <ToggleButton fx:id="tableButton" text="Task table" userData="TABLE" toggleGroup="$pages" onAction="#onPageChosen" styleClass="nav-button"/>
+                <ToggleButton fx:id="focusButton" text="Focus" userData="FOCUS" toggleGroup="$pages" onAction="#onPageChosen" styleClass="nav-button"/>
                 <ToggleButton fx:id="notesButton" text="Notes" userData="NOTES" toggleGroup="$pages" onAction="#onPageChosen" styleClass="nav-button"/>
                 <ToggleButton fx:id="sketchesButton" text="Sketches" userData="SKETCHES" toggleGroup="$pages" onAction="#onPageChosen" styleClass="nav-button"/>
                 <ToggleButton fx:id="progressButton" text="Progress" userData="PROGRESS" toggleGroup="$pages" onAction="#onPageChosen" styleClass="nav-button"/>
