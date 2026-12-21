@@ -27,6 +27,8 @@ Capstone project for Java Programming Language, EC LA, Fall 2026.
 | Backup and restore (Settings, Backup) | works |
 | Focus page: a timer of its own, focus and break lengths chosen by the user | works |
 | Spaces of your own (for example Study, Home, Work): tabs at the top, a folder per space in the sidebar with its lists, notes and sketches, Move to another space, and a Space filter in the task table | works |
+| More than one account, each with its own data, settings and round picture; Log out is in the account menu | works |
+| Drag the space tabs into the order you like | works |
 | Order of tasks in a list: nearest deadline, newest or oldest first, A to Z, Z to A, urgent or important first | works |
 | Pictures in notes can be stretched in width and height by their corner | works |
 | Windows installer (jpackage, WiX 3.14) | built; to be tested on a clean PC |

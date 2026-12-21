@@ -148,3 +148,11 @@ From then on there is a new entry for every working session.
   start, so the test crashed twice before it really tested anything. It also first thought a failing
   note test was a bug of the new code; printing what the editor held showed the note was saved,
   just a little later than the test looked, and the same test passed when run again.
+
+- **2026-12-21, accounts and tab order:** my idea: more than one account, a picture for each, the
+  account in place of the Log out button, and dragging the tabs. The AI wrote it. While testing, it
+  noticed that after a picture was saved the Java process did not end when Monday was closed: the
+  JDK's picture writer (ImageIO) leaves window-toolkit threads running. Monday now ends the program
+  itself after saving. **Where the AI was wrong:** its first idea for the picture was a JavaFX module
+  (javafx.swing) that the project does not have; it changed to the same ImageIO code the project
+  already uses instead of downloading a new library.
