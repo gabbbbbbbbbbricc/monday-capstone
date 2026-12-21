@@ -90,7 +90,12 @@ class TaskTableView extends VBox {
         buildReport();
         Label reportTitle = new Label("Report by list");
         reportTitle.getStyleClass().add("section-title");
-        getChildren().addAll(filters(), table, buttons(), reportTitle, report);
+        Button export = softButton("Export to CSV", this::exportReport);
+        export.setId("exportReport");
+        export.setTooltip(new javafx.scene.control.Tooltip("Save the report as a file that Excel opens as a table"));
+        HBox reportRow = new HBox(8, reportTitle, spacer(), export);
+        reportRow.setAlignment(Pos.CENTER_LEFT);
+        getChildren().addAll(filters(), table, buttons(), reportRow, report);
     }
 
     /** Saves what has changed and shows what is in the database now. Returns a short summary. */
@@ -319,6 +324,30 @@ class TaskTableView extends VBox {
 
     /** A task of the app's own data and where it is. */
     private record Entry(Place place, TaskItem task) {
+    }
+
+    /** Saves the report by list where the user chooses. */
+    private void exportReport() {
+        javafx.stage.FileChooser chooser = new javafx.stage.FileChooser();
+        chooser.setTitle("Export the report");
+        chooser.setInitialFileName("monday-report-" + java.time.LocalDate.now() + ".csv");
+        chooser.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("CSV table", "*.csv"));
+        java.io.File file = chooser.showSaveDialog(getScene().getWindow());
+        if (file != null) {
+            exportReport(file.toPath());
+        }
+    }
+
+    /** Also used by tests. Returns false (and says so) if the file could not be written. */
+    boolean exportReport(java.nio.file.Path file) {
+        try {
+            kg.ecla.monday.storage.ReportCsv.save(report.getItems(), file);
+            windows.notify("Report saved", file.getFileName() + " can be opened in Excel.");
+            return true;
+        } catch (java.io.IOException e) {
+            windows.notify("The report could not be saved", "Try another folder.");
+            return false;
+        }
     }
 
     private HBox buttons() {
