@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Monday – Capstone presentation</title>
+<style>
+  @page { size: 297mm 167mm; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #e8f3fb; }
+  .slide { width: 297mm; height: 167mm; padding: 14mm 18mm; page-break-after: always; position: relative; overflow: hidden;
+           background: radial-gradient(ellipse at 70% 20%, #16496b 0%, #0b2a40 45%, #061a2a 100%); }
+  .slide:last-child { page-break-after: auto; }
+  h1 { font-size: 44pt; margin: 0 0 6mm; font-weight: 300; }
+  h2 { font-size: 26pt; margin: 0 0 7mm; font-weight: 600; color: #9fd0f5; }
+  p, li { font-size: 15pt; line-height: 1.45; }
+  ul { margin: 0; padding-left: 7mm; }
+  li { margin-bottom: 2.5mm; }
+  .sub { font-size: 18pt; color: #b8d4e8; }
+  .muted { color: #9db4c6; font-size: 12pt; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; align-items: start; }
+  .shot { width: 100%; border-radius: 3mm; border: 1px solid #2c5876; box-shadow: 0 2mm 6mm rgba(0,0,0,.4); }
+  .num { position: absolute; right: 12mm; bottom: 8mm; color: #6f8ea6; font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5pt; }
+  th, td { border-bottom: 1px solid #2c5876; padding: 2mm 3mm; text-align: left; }
+  th { color: #9fd0f5; }
+  code { font-family: Consolas, monospace; color: #ffd9a0; }
+  .tag { display: inline-block; background: #9fd0f5; color: #0b2a40; border-radius: 99px; padding: 1mm 4mm; font-size: 12pt; margin-right: 2mm; }
+  .wave { position: absolute; left: 0; right: 0; bottom: 0; height: 22mm; background: linear-gradient(180deg, rgba(43,111,154,0) 0%, rgba(43,111,154,.35) 100%); }
+</style>
+</head>
+<body>
+
+<section class="slide">
+  <div style="padding-top: 28mm">
+    <h1>Monday</h1>
+    <p class="sub">A calm desktop planner for tasks, notes, sketches and Moodle deadlines</p>
+    <p class="muted" style="margin-top: 18mm">Capstone project · Java Programming Language · EC LA · Fall 2026<br>Amina</p>
+  </div>
+  <div class="wave"></div>
+</section>
+
+<section class="slide">
+  <h2>The problem and the idea</h2>
+  <div class="two">
+    <ul>
+      <li>Deadlines are in Moodle, home tasks on paper, ideas in random notes.</li>
+      <li>I kept missing things because they were in different places.</li>
+      <li><b>Monday</b> puts study, home and work in one calm window, and reads Moodle deadlines by itself.</li>
+      <li>Everything stays on my own computer, encrypted.</li>
+    </ul>
+    <img class="shot" src="../screenshots/02-today.png" alt="">
+  </div>
+  <div class="num">2</div>
+</section>
+
+<section class="slide">
+  <h2>What Monday can do</h2>
+  <div class="two">
+    <ul>
+      <li>Task lists with deadlines, priorities, repeating tasks and 7 sort orders</li>
+      <li><b>Spaces</b> (Study, Home, Work…) as tabs and folders</li>
+      <li>Today, Priorities matrix, Focus timer, Progress</li>
+      <li>Notes with formatting and pictures, sketches, desktop widgets</li>
+      <li>Several <b>calendars</b> (Moodle) checked every hour</li>
+      <li>Several accounts, each with its own picture and settings</li>
+    </ul>
+    <img class="shot" src="../screenshots/04-priorities.png" alt="">
+  </div>
+  <div class="num">3</div>
+</section>
+
+<section class="slide">
+  <h2>Architecture</h2>
+  <div class="two">
+    <table>
+      <tr><th>Layer</th><th>Package</th></tr>
+      <tr><td>Screens (JavaFX, FXML, CSS)</td><td><code>ui</code></td></tr>
+      <tr><td>Data in memory</td><td><code>model</code></td></tr>
+      <tr><td>SQL only here (DAOs)</td><td><code>db</code></td></tr>
+      <tr><td>Login, hashing, encryption</td><td><code>security</code></td></tr>
+      <tr><td>Moodle calendar</td><td><code>sync</code></td></tr>
+    </table>
+    <ul>
+      <li>Java 25, JavaFX 25, SQLite (JDBC), Maven + wrapper</li>
+      <li><code>PreparedStatement</code> everywhere, try-with-resources</li>
+      <li>One transaction per save</li>
+      <li>Installer with <code>jpackage</code> + WiX: Java not needed</li>
+    </ul>
+  </div>
+  <div class="num">4</div>
+</section>
+
+<section class="slide">
+  <h2>Database</h2>
+  <div class="two">
+    <ul>
+      <li><code>users</code>, <code>login_lock</code></li>
+      <li><code>spaces</code> → <code>stickers</code> → <code>task_lists</code> → <code>tasks</code></li>
+      <li><code>calendars</code>, <code>pictures</code>, <code>history</code>, <code>settings</code></li>
+      <li>Foreign keys on (<code>PRAGMA foreign_keys</code>), <code>ON DELETE CASCADE</code></li>
+      <li>The task table is a <b>JOIN of 4 tables</b>; the report groups by list</li>
+      <li>Old databases are updated by themselves (table rebuild in one transaction)</li>
+    </ul>
+    <img class="shot" src="../screenshots/06-task-table.png" alt="">
+  </div>
+  <div class="num">5</div>
+</section>
+
+<section class="slide">
+  <h2>Security</h2>
+  <ul>
+    <li>Password: at least 8 characters, stored only as a <b>PBKDF2</b> hash (600 000 rounds, random salt)</li>
+    <li>Same message for a wrong name or password; <b>5 wrong tries → 30 s pause</b>, kept in the database</li>
+    <li>Titles, notes, pictures, settings and calendar links encrypted with <b>AES-GCM</b></li>
+    <li>The key is made from the password with its own salt (<code>key_salt</code>) and lives <b>only in memory</b></li>
+    <li>Logout clears the data and the key → <b>a forgotten password cannot be recovered</b></li>
+  </ul>
+  <div class="num">6</div>
+</section>
+
+<section class="slide">
+  <h2>Moodle calendars</h2>
+  <div class="two">
+    <ul>
+      <li>Paste the calendar link once; Monday reads it every hour</li>
+      <li>Each course → a list in the chosen space</li>
+      <li>Long names shortened, full name kept</li>
+      <li>Task gone from Moodle → Monday asks <i>Keep</i> or <i>Remove</i></li>
+      <li>The link is secret: stored encrypted, shown as dots</li>
+    </ul>
+    <img class="shot" src="../screenshots/09-calendars.png" alt="">
+  </div>
+  <div class="num">7</div>
+</section>
+
+<section class="slide">
+  <h2>Backup, restore and installer</h2>
+  <ul>
+    <li><b>Backup</b>: one SQLite file chosen with a FileChooser; data inside stays encrypted</li>
+    <li><b>Restore</b>: asks first, checks the file, replaces everything, goes back to the login</li>
+    <li><b>Installer</b>: <code>Monday-1.0.0.exe</code> made with jpackage + WiX 3.14, own Java inside,
+      desktop shortcut, Start menu, folder choice</li>
+    <li>Tested by automatic UI tests: about 300 checks in 10 test runs</li>
+  </ul>
+  <div class="num">8</div>
+</section>
+
+<section class="slide">
+  <h2>How I used AI</h2>
+  <div class="two">
+    <ul>
+      <li>I designed the features and the look; Claude helped write and test the code</li>
+      <li>Every step is in <code>AI_LOG.md</code></li>
+      <li>I checked each change in the running app</li>
+    </ul>
+    <ul>
+      <li><b>Where the AI was wrong:</b></li>
+      <li>tests that froze or clicked at wrong positions</li>
+      <li>a wrong count of imported sketches</li>
+      <li>a broken test row in the database update</li>
+      <li>first wanted a library the project did not have</li>
+    </ul>
+  </div>
+  <div class="num">9</div>
+</section>
+
+<section class="slide">
+  <h2>What I learned, and next steps</h2>
+  <div class="two">
+    <ul>
+      <li>Layers keep a big app understandable</li>
+      <li>Encryption changes everything: no "forgot password"</li>
+      <li>Migrations must never lose data</li>
+      <li>Tests find bugs before users do</li>
+    </ul>
+    <ul>
+      <li>Next: sign the installer</li>
+      <li>Sync between computers</li>
+      <li>Phone widget</li>
+    </ul>
+  </div>
+  <p class="sub" style="margin-top: 16mm">Thank you! Questions?</p>
+  <div class="num">10</div>
+  <div class="wave"></div>
+</section>
+
+</body>
+</html>

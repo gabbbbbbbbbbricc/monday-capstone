@@ -47,6 +47,7 @@ Capstone project for Java Programming Language, EC LA, Fall 2026.
 
 - [User guide (PDF)](docs/Monday-User-Guide.pdf): installing, every page of the app, calendars, backup, and
   why a forgotten password cannot be recovered. Its source is [docs/guide/guide.html](docs/guide/guide.html).
+- [Slides (PDF, 10 slides)](docs/Monday-Slides.pdf), made from [docs/slides/slides.html](docs/slides/slides.html).
 - [AI log](AI_LOG.md): how AI was used, with the places where it was wrong.
 
 ## Technology
