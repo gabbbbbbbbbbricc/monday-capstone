@@ -22,7 +22,7 @@ Capstone project for Java Programming Language, EC LA, Fall 2026.
 | Encrypted titles, notes, pictures and settings (AES-GCM) | works |
 | Task table (`TableView`) with filters, adding, editing and deleting | works |
 | Report by list: open, overdue and finished tasks | works |
-| Backup and restore | planned |
+| Backup and restore (Settings, Backup) | works |
 | Windows installer | planned |
 
 ## Technology
@@ -65,6 +65,14 @@ Names of task lists, dates and usernames are readable in the file; titles and no
 At login the password is turned into two different things, each with its own random salt: a hash
 to check the password, and the AES key. The key is never stored; it is kept in memory until
 logout. This is why nobody can recover a forgotten password or the data behind it.
+
+## Backup and restore
+
+Settings → Backup makes one `.db` file with SQLite's `backup to` command. It is an exact copy, so
+titles, notes and pictures stay encrypted in it. Restoring asks first, keeps the current data as
+`monday-before-restore.db` in the data folder, replaces the database with `restore from`, and goes
+back to the login: the password is the one the account had when the backup was made. Files that are
+not Monday backups are refused before anything is changed.
 
 ## Code structure
 

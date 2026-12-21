@@ -102,3 +102,17 @@ From then on there is a new entry for every working session.
 - **How it was checked:** a test that adds, edits, moves, filters, sorts, ticks, deletes and
   restores tasks through the real buttons, tries an empty title and 31 February, and logs in
   again; then all earlier tests.
+
+## 21 December 2026
+
+- **Tool and model:** Claude Code, Claude Opus 5.5
+- **Purpose:** backup and restore.
+- **Prompt (summary):** make the backup and restore, then upload to GitHub.
+- **Result:** `Backup` (SQLite `backup to` and `restore from`) and a Backup section in Settings.
+- **Risk found and avoided:** saving the data in memory after a restore would have written the old
+  data over the backup at once. After a restore Monday therefore goes to the login without saving.
+  Files that are not Monday backups are checked read-only first, so a wrong choice changes nothing.
+- **How it was checked:** a test through the real app with a folder whose name has spaces and
+  Russian letters: backup, encrypted text not readable in the file, a text file, a missing file and
+  an empty database refused, Cancel, restore, login with the old password, data of the backup back;
+  then all earlier tests.
