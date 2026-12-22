@@ -37,7 +37,7 @@
                 <ToggleButton fx:id="progressButton" text="Progress" userData="PROGRESS" toggleGroup="$pages" onAction="#onPageChosen" styleClass="nav-button"/>
 
                 <!-- Everything by space: its task lists, notes and sketches. Each space can be folded. -->
-                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" minHeight="0">
                     <VBox fx:id="areaBox" spacing="2" styleClass="sidebar-lists"/>
                 </ScrollPane>
 

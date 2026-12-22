@@ -116,10 +116,13 @@ public class WindowManager {
         boardStage.setTitle("Monday");
         boardStage.getIcons().add(AppIcon.image());
         boardStage.focusedProperty().addListener((obs, was, focused) -> controller.setActive(focused));
-        boardStage.setScene(new Scene(board, 1120, 740));
+        // 1120 x 740, but never bigger than the screen: small laptops with large Windows scaling have less room.
+        Rectangle2D screen = Screen.getPrimary().getVisualBounds();
+        boardStage.setScene(new Scene(board, Math.min(1120, screen.getWidth() - 40), Math.min(740, screen.getHeight() - 50)));
         Cursors.install(boardStage.getScene());
         boardStage.setMinWidth(760);
-        boardStage.setMinHeight(520);
+        boardStage.setMinHeight(Math.min(520, screen.getHeight() - 50));
+        boardStage.setMinWidth(Math.min(760, screen.getWidth() - 40));
 
         // With a tray icon, closing the last window hides Monday instead of ending it.
         boolean hasTray = tray.install(this);

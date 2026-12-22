@@ -55,7 +55,7 @@ public class LoginController {
         Stage stage = new Stage();
         stage.setTitle("Monday");
         stage.getIcons().add(AppIcon.image());
-        stage.setScene(new Scene(root, 620, 560));
+        stage.setScene(new Scene(root, 620, Math.min(560, javafx.stage.Screen.getPrimary().getVisualBounds().getHeight() - 40)));
         Cursors.install(stage.getScene());
         stage.setMinWidth(420);
         stage.setMinHeight(480);
