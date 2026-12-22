@@ -40,6 +40,8 @@ with a key that only your password can make.
 | Drag the space tabs into the order you like | works |
 | Order of tasks in a list: nearest deadline, newest or oldest first, A to Z, Z to A, urgent or important first | works |
 | Pictures in notes can be stretched in width and height by their corner | works |
+| Empty pages explain what goes there and have a button for the first step; About Monday (account menu) shows the version and where the data is kept | works |
+| The window fits small laptop screens with large Windows scaling | works |
 | Windows installer (jpackage, WiX 3.14) | built |
 
 ## Screenshots
