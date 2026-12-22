@@ -111,6 +111,17 @@ public class BoardController {
     public void init(AppData data, WindowManager windows) {
         this.data = data;
         this.windows = windows;
+        // Small screens (a small laptop with large Windows scaling): a tighter sidebar, so Quit stays visible.
+        root.heightProperty().addListener((obs, was, height) -> {
+            boolean small = height.doubleValue() < 640;
+            if (small != root.getStyleClass().contains("compact")) {
+                if (small) {
+                    root.getStyleClass().add("compact");
+                } else {
+                    root.getStyleClass().remove("compact");
+                }
+            }
+        });
 
         settingsView = new SettingsView(data, windows);
         tableView = new TaskTableView(data, windows.store(), this, windows);
@@ -256,7 +267,11 @@ public class BoardController {
         door.getStyleClass().addAll("icon", "icon-logout");
         logout.setGraphic(door);
         logout.setOnAction(event -> windows.logout()); // saves, closes everything; the login can open another account
-        ContextMenu menu = new ContextMenu(picture, remove, new javafx.scene.control.SeparatorMenuItem(), logout);
+        MenuItem about = new MenuItem("About Monday");
+        about.setId("aboutItem");
+        about.setOnAction(event -> Dialogs.about(root.getScene().getWindow()));
+        ContextMenu menu = new ContextMenu(picture, remove, new javafx.scene.control.SeparatorMenuItem(), about,
+                new javafx.scene.control.SeparatorMenuItem(), logout);
         menu.show(accountButton, javafx.geometry.Side.TOP, 0, -4);
     }
 
@@ -321,11 +336,11 @@ public class BoardController {
         if (!searchField.getText().isBlank()) {
             showCards("Search", searchField.getText().strip(),
                     data.getStickers().stream().filter(s -> s.matches(searchField.getText().strip())).toList(),
-                    "Nothing found.");
+                    null);
         } else if (area != null) {
             List<Sticker> stickers = ofType(StickerType.TASK).stream()
                     .filter(s -> s.findList(area) != null).toList();
-            showCards(area, openText(countOpen(stickers)), stickers, "");
+            showCards(area, openText(countOpen(stickers)), stickers, null);
         } else {
             switch (page) {
                 case TODAY -> showToday();
@@ -334,18 +349,16 @@ public class BoardController {
                 case SETTINGS -> show("Settings", "Make Monday yours", settingsView);
                 case TASKS -> {
                     List<Sticker> lists = ofType(StickerType.TASK).stream().filter(this::inScope).toList();
-                    showCards("All tasks", openText(countOpen(lists)), lists,
-                            "No task lists here yet. Create one with the Task list button.");
+                    showCards("All tasks", openText(countOpen(lists)), lists, StickerType.TASK);
                 }
                 case FOCUS -> show("Focus", focusView.summary(), focusView);
                 case TABLE -> {
                     tableView.showSpace(scope);
                     show("Task table", tableView.refresh(), tableView);
                 }
-                case NOTES -> showCards("Notes", "Thoughts worth keeping", inScope(StickerType.NOTE),
-                        "No notes here yet. Create one with the Note button.");
+                case NOTES -> showCards("Notes", "Thoughts worth keeping", inScope(StickerType.NOTE), StickerType.NOTE);
                 case SKETCHES -> showCards("Sketches", "Doodles and diagrams", inScope(StickerType.DRAWING),
-                        "No sketches here yet. Create one with the Sketch button.");
+                        StickerType.DRAWING);
                 case PROGRESS -> {
                     statsView.refresh(new TaskStats(data));
                     show("Progress", "How the week is flowing", statsView);
@@ -362,8 +375,8 @@ public class BoardController {
         }
     }
 
-    /** A page of cards, newest first. */
-    private void showCards(String title, String subtitle, List<Sticker> stickers, String emptyMessage) {
+    /** A page of cards, newest first. When it is empty, a hint says what to do (kind: what can be made here). */
+    private void showCards(String title, String subtitle, List<Sticker> stickers, StickerType kind) {
         FlowPane cards = new FlowPane(16, 16);
         cards.setRowValignment(VPos.TOP);
         cards.getStyleClass().add("page");
@@ -371,7 +384,7 @@ public class BoardController {
             cards.getChildren().add(new StickerCard(stickers.get(i), this, windows));
         }
         if (stickers.isEmpty()) {
-            cards.getChildren().add(message(emptyMessage));
+            cards.getChildren().add(emptyHint(kind));
         }
         show(title, subtitle, cards);
     }
@@ -411,8 +424,10 @@ public class BoardController {
             }
         });
         if (content.getChildren().isEmpty()) {
-            content.getChildren().add(message(
-                    "Calm waters: no deadlines. Monday asks for one when you add a task."));
+            content.getChildren().add(emptyState("Calm waters: no deadlines",
+                    "Tasks with a deadline show up here, from the most urgent. Monday asks for a deadline "
+                            + "when you add a task, and deadlines from your calendars arrive by themselves.",
+                    "Task list", event -> createIn(StickerType.TASK, (Button) event.getSource())));
         }
         // What was finished in the last 7 days stays visible, crossed out; the tick can be taken back.
         List<DueTask> done = new ArrayList<>();
@@ -764,10 +779,53 @@ public class BoardController {
         return open == 0 ? "All done" : open == 1 ? "1 task to do" : open + " tasks to do";
     }
 
-    private static Label message(String text) {
-        Label label = new Label(text);
-        label.setWrapText(true);
-        label.getStyleClass().add("empty-message");
-        return label;
+    /** What an empty page says, and a button that does the first step. */
+    private Node emptyHint(StickerType kind) {
+        String where = scope == null ? "" : " in " + scope.getName();
+        if (kind == null) {
+            return searchField.getText().isBlank()
+                    ? emptyState("Empty for now", "This list has no tasks.", null, null)
+                    : emptyState("Nothing found", "Try another word. Search looks in list names, tasks and notes.",
+                            "Clear search", event -> searchField.clear());
+        }
+        return switch (kind) {
+            case TASK -> emptyState("No task lists here yet",
+                    "A task list keeps tasks that belong together, for example Homework or Shopping" + where + ".",
+                    "Task list", event -> createIn(StickerType.TASK, (Button) event.getSource()));
+            case NOTE -> emptyState("No notes here yet",
+                    "A note keeps text, lists and pictures. It can also stay on the desktop as a widget.",
+                    "Note", event -> createIn(StickerType.NOTE, (Button) event.getSource()));
+            case DRAWING -> emptyState("No sketches here yet",
+                    "A sketch is a page to draw on with the mouse or a pen: ideas, diagrams, doodles.",
+                    "Sketch", event -> createIn(StickerType.DRAWING, (Button) event.getSource()));
+        };
+    }
+
+    private static Node emptyState(String title, String hint, String action,
+                                   javafx.event.EventHandler<javafx.event.ActionEvent> onAction) {
+        Label heading = new Label(title);
+        heading.getStyleClass().add("empty-title");
+        heading.setWrapText(true);
+        Label text = new Label(hint);
+        text.setWrapText(true);
+        text.getStyleClass().add("empty-message");
+        VBox box = new VBox(8, heading, text);
+        box.getStyleClass().addAll("empty-state", "theme-lagoon");
+        box.setPrefWidth(460);
+        box.setMaxWidth(460);
+        heading.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        text.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        if (action != null) {
+            Button button = new Button(action);
+            button.setId("emptyAction");
+            button.getStyleClass().add("primary-button");
+            if (!action.startsWith("Clear")) {
+                Icons.add(button, "icon-plus"); // it makes something new
+            }
+            button.setOnAction(onAction);
+            VBox.setMargin(button, new javafx.geometry.Insets(6, 0, 0, 0));
+            box.getChildren().add(button);
+        }
+        return box;
     }
 }

@@ -2196,3 +2196,46 @@
     -fx-text-fill: -note-bg;
     -fx-font-weight: bold;
 }
+
+/* ----- Empty pages and About ----- */
+
+.empty-state {
+    -fx-background-color: -note-bg;
+    -fx-background-radius: 14;
+    -fx-border-color: -note-border;
+    -fx-border-radius: 14;
+    -fx-padding: 20 22 20 22;
+}
+
+.empty-title {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -note-accent;
+}
+
+.about-name {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+/* A low window: the sidebar gets tighter so that everything in it fits. */
+.compact .sidebar {
+    -fx-padding: 12 14 10 14;
+    -fx-spacing: 1;
+}
+
+.compact .brand {
+    -fx-font-size: 24px;
+}
+
+.compact .brand-date {
+    -fx-padding: 0 0 8 13;
+}
+
+.compact .sidebar .nav-button {
+    -fx-padding: 5 12 5 12;
+}
+
+.compact .page-header {
+    -fx-spacing: 8;
+}

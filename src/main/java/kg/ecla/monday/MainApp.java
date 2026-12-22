@@ -53,6 +53,7 @@ public class MainApp extends Application {
             Platform.exit();
             return;
         }
+        kg.ecla.monday.ui.Links.use(getHostServices());
         try {
             database = Database.open();
             auth = new AuthService(new UserDao(database), Clock.systemUTC());

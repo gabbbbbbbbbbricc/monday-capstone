@@ -69,6 +69,14 @@ class MatrixView extends GridPane {
             }
         }
 
+        if (box.getChildren().size() == 1) {
+            Label empty = new Label("Nothing here. Drag a task here, or mark it in the task's window.");
+            empty.setWrapText(true);
+            empty.getStyleClass().add("card-muted");
+            empty.setOpacity(0.75);
+            box.getChildren().add(empty);
+        }
+
         box.setOnDragOver(event -> {
             if (dragged != null) {
                 event.acceptTransferModes(TransferMode.MOVE);
