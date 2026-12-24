@@ -22,7 +22,7 @@ with a key that only your password can make.
 | Notes with formatting and pictures, sketches | works |
 | Search over all lists and notes | works |
 | Progress page with statistics | works |
-| Reminders and desktop widgets | works |
+| Reminders, desktop widgets and pinned stickers (stay above other windows and can still be edited) | works |
 | Deadlines from several calendar links (Moodle, courses, work), each with its own name and space, checked every hour | built, not yet confirmed with the real Moodle |
 | Long course names shortened (`JAVA101-25F Java Programming (Section 2)` → `Java Programming`); a click shows the full name, and lists can be renamed | works |
 | When a task disappears from a calendar, Monday asks before removing it | works |

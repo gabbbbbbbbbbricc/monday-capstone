@@ -30,8 +30,8 @@ import javafx.stage.StageStyle;
  *   title   2/5   [pin] [open] [x]
  *   checkable tasks, the note text, or a small picture
  *
- * Both modes use this same window and differ only in "always on top", so pinning and
- * unpinning never moves it. Editing text or drawing happens in the full StickerWindow.
+ * The widget only shows the sticker. Its pin button opens the full StickerWindow above all
+ * other windows, where text can be changed; editing and drawing always happen there.
  */
 public class WidgetWindow {
 
@@ -91,11 +91,10 @@ public class WidgetWindow {
 
     /** Matches the window to the sticker's current mode. Position and size stay as they are. */
     void applyMode() {
-        boolean pinned = sticker.getDisplayMode() == DisplayMode.FOCUS_PINNED;
-        stage.setAlwaysOnTop(pinned);
-        pinButton.setSelected(pinned);
-        Icons.setTooltip(pinButton, pinned ? "Unpin (stays on the desktop)" : "Keep above all other windows");
-        frame.pseudoClassStateChanged(PINNED, pinned); // coloured border, see style.css
+        stage.setAlwaysOnTop(false);
+        pinButton.setSelected(false);
+        Icons.setTooltip(pinButton, "Pin: open the full sticker above all other windows, to change it");
+        frame.pseudoClassStateChanged(PINNED, false);
     }
 
     void show() {
@@ -133,8 +132,7 @@ public class WidgetWindow {
 
         pinButton.getStyleClass().addAll("header-button", "pin-button");
         Icons.apply(pinButton, "icon-pin", "");
-        pinButton.setOnAction(event -> windows.setMode(sticker,
-                pinButton.isSelected() ? DisplayMode.FOCUS_PINNED : DisplayMode.DESKTOP_WIDGET));
+        pinButton.setOnAction(event -> windows.setMode(sticker, DisplayMode.FOCUS_PINNED));
 
         Button openButton = headerButton("icon-edit", "Open and edit");
         openButton.setOnAction(event -> windows.returnToApp(sticker));

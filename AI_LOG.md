@@ -165,3 +165,8 @@ From then on there is a new entry for every working session.
   a task's text among the labels on the screen and did not find it, although the data was fine; it
   then checked the data itself. It also first sent my own installer script to Windows without the
   path, which Windows here refuses, and forgot to set JAVA_HOME and WIX_HOME the second time.
+
+- **2026-12-24, pin:** my request: pinning a sticker made it the small desktop widget, where nothing can
+  be changed. Now the pin keeps the full sticker window above all other windows, so I can still edit it,
+  and the small widget only comes from the widget button. The AI changed the code and wrote a screen
+  test for it (17 checks); a sticker that was pinned in an older version comes back as a pinned window.

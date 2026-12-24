@@ -7,12 +7,12 @@ public enum DisplayMode {
     NORMAL,
     /** A compact widget on the desktop. Other windows may cover it. */
     DESKTOP_WIDGET,
-    /** The same compact widget, kept above all other windows while you work on it. */
+    /** The full editor, kept above all other windows, so it can still be changed while you work. */
     FOCUS_PINNED;
 
-    /** True for the two modes that show a compact widget window. */
+    /** True only for the mode that shows the compact widget window. */
     public boolean isWidget() {
-        return this != NORMAL;
+        return this == DESKTOP_WIDGET;
     }
 
     /** Like valueOf(), but returns the fallback instead of throwing on a missing or unknown name. */

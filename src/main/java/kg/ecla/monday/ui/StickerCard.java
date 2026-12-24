@@ -67,7 +67,8 @@ class StickerCard extends VBox {
                 widgetButton.isSelected() ? "Take the widget off the desktop" : "Show as a desktop widget");
         ToggleButton pinButton = modeButton(sticker, DisplayMode.FOCUS_PINNED, windows);
         Icons.apply(pinButton, "icon-pin",
-                pinButton.isSelected() ? "Unpin (stays on the desktop)" : "Focus pin: keep above all other windows");
+                pinButton.isSelected() ? "Unpin (other windows can cover it again)"
+                        : "Pin: open the sticker above all other windows");
         Button openButton = new Button();
         openButton.getStyleClass().add("header-button");
         Icons.apply(openButton, "icon-edit", "Open and edit");
@@ -93,12 +94,11 @@ class StickerCard extends VBox {
     }
 
     /**
-     * A toggle that is on while the sticker is in the given mode. Switching the widget off
-     * returns the sticker to the board; switching the pin off leaves an ordinary widget.
+     * A toggle that is on while the sticker is in the given mode. Switching it off returns the
+     * sticker to normal: the widget leaves the desktop, a pinned sticker can be covered again.
      */
     private static ToggleButton modeButton(Sticker sticker, DisplayMode mode, WindowManager windows) {
-        DisplayMode modeWhenOff =
-                mode == DisplayMode.FOCUS_PINNED ? DisplayMode.DESKTOP_WIDGET : DisplayMode.NORMAL;
+        DisplayMode modeWhenOff = DisplayMode.NORMAL;
         ToggleButton button = new ToggleButton();
         button.getStyleClass().addAll("header-button", "mode-button");
         button.setSelected(sticker.getDisplayMode() == mode);

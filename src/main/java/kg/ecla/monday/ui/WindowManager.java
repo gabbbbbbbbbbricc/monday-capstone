@@ -169,7 +169,7 @@ public class WindowManager {
         for (Sticker sticker : new ArrayList<>(data.getStickers())) {
             if (sticker.getDisplayMode().isWidget()) {
                 showWidget(sticker);
-            } else if (sticker.isOpen()) {
+            } else if (sticker.isOpen() || sticker.getDisplayMode() == DisplayMode.FOCUS_PINNED) {
                 openEditor(sticker);
             }
         }
@@ -181,8 +181,9 @@ public class WindowManager {
     // ---------------------------------------------------------------------
 
     /**
-     * Switches a sticker to another display mode. Switching between the two widget modes keeps
-     * the same window; NORMAL takes the widget off the desktop.
+     * Switches a sticker to another display mode. DESKTOP_WIDGET shows the compact widget;
+     * FOCUS_PINNED opens the full editor and keeps it above all other windows; NORMAL takes the
+     * widget off the desktop and lets an open editor go behind other windows again.
      */
     public void setMode(Sticker sticker, DisplayMode mode) {
         sticker.setDisplayMode(mode);
@@ -192,6 +193,13 @@ public class WindowManager {
             closeEditor(sticker);
         } else {
             closeWidget(sticker);
+            if (mode == DisplayMode.FOCUS_PINNED) {
+                openEditor(sticker);
+            }
+            StickerWindow editor = editors.get(sticker);
+            if (editor != null) {
+                editor.applyPin();
+            }
         }
         data.changed();
     }
@@ -295,7 +303,9 @@ public class WindowManager {
         Point2D position = positionFor(sticker, near, StickerWindow.WIDTH, StickerWindow.HEIGHT);
         StickerWindow window = new StickerWindow(sticker, position, data, this);
         editors.put(sticker, window);
-        sticker.setDisplayMode(DisplayMode.NORMAL);
+        if (sticker.getDisplayMode().isWidget()) {
+            sticker.setDisplayMode(DisplayMode.NORMAL); // a pinned sticker stays pinned
+        }
         sticker.setOpen(true);
         window.show();
         closeWidget(sticker);
@@ -327,6 +337,9 @@ public class WindowManager {
     void editorClosed(Sticker sticker) {
         editors.remove(sticker);
         if (!quitting) {
+            if (sticker.getDisplayMode() == DisplayMode.FOCUS_PINNED) {
+                sticker.setDisplayMode(DisplayMode.NORMAL); // closing a pinned sticker unpins it
+            }
             sticker.setOpen(false);
             data.changed();
         }

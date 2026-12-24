@@ -32,7 +32,7 @@ import java.io.UncheckedIOException;
 
 /**
  * The full editor of a sticker: one small borderless window with every editing control.
- * Its Widget and Pin buttons replace it with the compact WidgetWindow.
+ * Its Widget button replaces it with the compact WidgetWindow; Pin keeps this window above all others.
  *
  * The frame (header with Aa, +, colour, opacity, Widget, Pin and X) comes from sticker.fxml, and this
  * class is its controller (see loader.setController(this)). The body is a TaskContent,
@@ -83,7 +83,7 @@ public class StickerWindow {
         setUpTitle();
         opacityBox.getChildren().add(new OpacityButton(sticker.getOpacity(), this::changeOpacity));
         Icons.apply(widgetButton, "icon-widget", "Turn into a compact desktop widget");
-        Icons.apply(pinButton, "icon-pin", "Focus pin: compact, above all other windows");
+        Icons.apply(pinButton, "icon-pin", "Pin: keep this sticker above all other windows");
         Icons.apply(closeButton, "icon-close", "Close (it stays on the board)");
         setUpThemeMenu();
         setUpTextSizeMenu();
@@ -119,6 +119,7 @@ public class StickerWindow {
     }
 
     public void show() {
+        applyPin();
         stage.show();
         contentArea.requestFocus(); // not the name, or typing would replace it
     }
@@ -157,9 +158,23 @@ public class StickerWindow {
         windows.setMode(sticker, DisplayMode.DESKTOP_WIDGET);
     }
 
+    /** Pin keeps this same full window above all others, so it can still be edited. */
     @FXML
     private void onFocusPin() {
-        windows.setMode(sticker, DisplayMode.FOCUS_PINNED);
+        boolean pinned = sticker.getDisplayMode() == DisplayMode.FOCUS_PINNED;
+        windows.setMode(sticker, pinned ? DisplayMode.NORMAL : DisplayMode.FOCUS_PINNED);
+    }
+
+    /** Matches "always on top" and the pin button to the sticker's mode. */
+    void applyPin() {
+        boolean pinned = sticker.getDisplayMode() == DisplayMode.FOCUS_PINNED;
+        stage.setAlwaysOnTop(pinned);
+        pinButton.getStyleClass().remove("desktop-on");
+        if (pinned) {
+            pinButton.getStyleClass().add("desktop-on"); // the coloured icon shows the pin is on
+        }
+        Icons.setTooltip(pinButton, pinned ? "Unpin (other windows can cover it again)"
+                : "Pin: keep this sticker above all other windows");
     }
 
     // ---------------------------------------------------------------------
