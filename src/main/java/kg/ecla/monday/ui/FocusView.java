@@ -3,6 +3,7 @@ package kg.ecla.monday.ui;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.geometry.Pos;
+import javafx.scene.Group;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
@@ -103,9 +104,10 @@ class FocusView extends VBox {
         phaseLabel.getStyleClass().add("page-subtitle");
         VBox text = new VBox(2, timeLabel, phaseLabel);
         text.setAlignment(Pos.CENTER);
-        StackPane ring = new StackPane(track, progress, text);
+        // A Group keeps the arc on the circle: both share the centre (0, 0). In the StackPane alone,
+        // a short arc was centred by its own small size and drawn inside the ring.
+        StackPane ring = new StackPane(new Group(track, progress), text);
         ring.setMinSize(2 * RING + 20, 2 * RING + 20);
-        StackPane.setAlignment(progress, Pos.CENTER);
         return ring;
     }
 
